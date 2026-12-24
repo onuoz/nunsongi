@@ -18,12 +18,17 @@ https://onuoz.github.io/nunsongi/
 ## 파일
 
 - `index.html` 마을, 조작, 실시간 접속
-- `avatar.js`, `kid.js` 캐릭터 뼈대와 질감, 조각한 모양
+- `avatar-3.js`, `kid-3.js` 캐릭터 뼈대와 질감, 조각한 모양
 - `santa.js` 산타 썰매와 순록
-- `snow.mp3` 눈 밟는 소리 조각 모음
+- `snow-3.mp3` 눈 밟는 소리 조각 모음
 - `supabase.js` Supabase 클라이언트 2.121.0 (MIT)
 - `tools/` 캐릭터, 산타, 눈 소리를 만드는 스크립트
 
 ## 실시간 접속
 
 Supabase Realtime의 broadcast와 presence만 쓰고, 데이터베이스에는 아무것도 저장하지 않아요. 마을 하나에 6명까지 들어가고 다 차면 다음 마을로 들어가요. 똑바로 걷는 동안에는 보내지 않고, 혼자 있을 때도 보내지 않아요.
+
+## 소리 출처
+
+- 눈 밟는 소리는 실제 녹음이에요. Ryding의 Footsteps in hard snow (https://freesound.org/people/Ryding/sounds/94337/, CC0)와 Kenney Impact Sounds (https://kenney.nl/assets/impact-sounds, CC0)를 다듬어 썼어요.
+- 스케이트와 방울 소리, 오르골은 직접 합성했어요.

@@ -95,7 +95,7 @@ def weights(n,P):   # 0 골반 1 가슴 2 머리 3·4 왼팔 5·6 오른팔 7·8
     elif n in('boot',): W[L,8]=1; W[~L,10]=1
     elif n=='leg': s=st(.38,.27,y); W[L,8]=s[L]; W[L,7]=1-s[L]; W[~L,10]=s[~L]; W[~L,9]=1-s[~L]
     else:
-        up=st(.50,.78,y); sh=st(.155,.285,ax)*(y>.70); el=st(.335,.435,ax)*(y>.70); b=1-sh; hem=st(.60,.42,y)*.42*st(.0,.13,ax)
+        up=st(.50,.78,y); sh=st(.155,.285,ax)*(y>.70); el=st(.335,.435,ax)*(y>.70); b=1-sh; hem=st(.60,.42,y)*.34*st(.0,.13,ax)
         W[:,1]=b*up; W[:,0]=b*(1-up)*(1-hem); t=b*(1-up)*hem; W[L,7]=t[L]; W[~L,9]=t[~L]; W[L,3]=(sh*(1-el))[L]; W[L,4]=(sh*el)[L]; W[~L,5]=(sh*(1-el))[~L]; W[~L,6]=(sh*el)[~L]
         if n=='fur':
             for m,b in((y>1.60,12),((y>.95)&(y<=1.60),2)): W[m]=0; W[m,b]=1
@@ -118,4 +118,4 @@ if __name__=='__main__':
     q=np.round((v+1)/2*32767*1.0).clip(0,65535)          # 위치는 -1..3 범위를 16비트로
     q=np.round((v+1)/4*65535).clip(0,65535).astype('<u2'); n8=np.round(N*127).astype('i1')
     blob=b''.join([struct.pack('<II',len(v),len(T)),q.tobytes(),T.astype('<u2').tobytes(),n8.tobytes(),o.astype('u1').tobytes(),w8.astype('u1').tobytes(),p.astype('u1').tobytes(),np.round(A*255).astype('u1').tobytes()])
-    open('/home/claude/xmas/kid.js','w').write('// 눈송이 마을 캐릭터 (tools/kid.py 로 만든 조각)\nexport default "'+base64.b64encode(blob).decode()+'";\n'); print(len(v),'점',len(T),'면',len(blob)//1024,'KB',v.min(0),v.max(0))
+    open('/home/claude/xmas/kid-3.js','w').write('// 눈송이 마을 캐릭터 (tools/kid.py 로 만든 조각)\nexport default "'+base64.b64encode(blob).decode()+'";\n'); print(len(v),'점',len(T),'면',len(blob)//1024,'KB',v.min(0),v.max(0))

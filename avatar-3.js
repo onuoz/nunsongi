@@ -1,8 +1,8 @@
 // 캐릭터 한 벌. 모양은 하나를 같이 쓰고, 사람마다 외투 색과 표정과 자세만 다르다.
 import * as THREE from 'three';
-import DATA from './kid.js';
-const BONES=[[0,.42,0,-1],[0,.66,0,0],[0,1.07,0,1],[.175,.905,0,1],[.385,.89,0,3],[-.175,.905,0,1],[-.385,.89,0,5],[.122,.46,0,0],[.148,.30,0,7],[-.122,.46,0,0],[-.148,.30,0,9],[-.118,.99,.17,1],[0,1.55,-.07,2]];
-let geo=null,furs=null,face=null;
+import DATA from './kid-3.js';
+const BONES=[[0,.42,0,-1],[0,.66,0,0],[0,1.07,0,1],[.175,.905,0,1],[.385,.89,0,3],[-.175,.905,0,1],[-.385,.89,0,5],[.122,.46,0,0],[.148,.30,0,-2],[-.122,.46,0,0],[-.148,.30,0,-2],[-.118,.99,.17,1],[0,1.55,-.07,2]];
+let geo=null,furs=null,face=null;const E=new THREE.Euler(),V=new THREE.Vector3(),M=new THREE.Matrix4(),D=new THREE.Vector3(0,-1,0),I=new THREE.Quaternion();
 function load(){
   const s=atob(DATA),b=new Uint8Array(s.length);for(let i=0;i<b.length;i++)b[i]=s.charCodeAt(i);
   const h=new DataView(b.buffer),n=h.getUint32(0,true),t=h.getUint32(4,true);let o=8;const cut=(T,c)=>{const l=c*T.BYTES_PER_ELEMENT,a=new T(b.buffer.slice(o,o+l));o+=l;return a};
@@ -82,14 +82,18 @@ export class Kid{
   constructor(color){
     if(!geo){load();drawFace()}
     this.u={uCoat:{value:new THREE.Color()},uFace:{value:0},uSnow:{value:0},uPile:{value:0},uTex:{value:face},uWind:{value:new THREE.Vector3()}};
-    const b=this.bones=BONES.map(()=>new THREE.Bone());BONES.forEach(([x,y,z,p],i)=>{if(p<0)b[i].position.set(x,y,z);else{const q=BONES[p];b[i].position.set(x-q[0],y-q[1],z-q[2]);b[p].add(b[i])}});
+    this.group=new THREE.Group();const b=this.bones=BONES.map(()=>new THREE.Bone());BONES.forEach(([x,y,z,p],i)=>{if(p<0){b[i].position.set(x,y,z);this.group.add(b[i])}else{const q=BONES[p];b[i].position.set(x-q[0],y-q[1],z-q[2]);b[p].add(b[i])}});
     this.rest=b.map(q=>q.position.clone());
-    this.group=new THREE.Group();this.group.add(b[0]);this.group.updateMatrixWorld(true);const sk=new THREE.Skeleton(b);
+    this.group.updateMatrixWorld(true);const sk=new THREE.Skeleton(b);
     this.body=new THREE.SkinnedMesh(geo,bodyMat(this.u));this.body.castShadow=true;this.body.receiveShadow=true;this.fur=new THREE.SkinnedMesh(furs[0],furMat(this.u));this.fur.receiveShadow=true;
     for(const m of[this.body,this.fur]){m.bind(sk,new THREE.Matrix4());m.frustumCulled=false;this.group.add(m)}
     // 스케이트 날. 빙판에서만 보인다
     this.blades=[8,10].map(i=>{const g=new THREE.Group(),s=i===8?1:-1,mt=Kid.steel||(Kid.steel=new THREE.MeshStandardMaterial({color:0xf4f8ff,metalness:.25,roughness:.3,emissive:0x8fa8d8,emissiveIntensity:.35}));const a=new THREE.Mesh(new THREE.BoxGeometry(.020,.060,.35),mt),c=new THREE.Mesh(new THREE.TorusGeometry(.040,.010,6,10,Math.PI*.6),mt);a.position.set(0,-.035,.03);c.rotation.y=Math.PI/2;c.rotation.x=0;c.position.set(0,-.024,.192);g.add(a,c);for(const z of[-.06,.12]){const p=new THREE.Mesh(new THREE.BoxGeometry(.03,.03,.02),mt);p.position.set(0,-.008,z);g.add(p)}g.position.set(s*.010,-.30,0);g.visible=false;b[i].add(g);a.castShadow=true;return g});
     this.color(color)}
+  // 발 놓기. (x,y,z)는 발바닥 가운데, pitch가 +면 앞볼을 딛고 뒤꿈치가 들리고, -면 뒤꿈치를 딛고 앞코가 들린다
+  foot(side,x,y,z,pitch=0,yaw=0,roll=0){const b=this.bones[side?10:8],p=pitch>0?.11:-.085;b.quaternion.setFromEuler(E.set(pitch,yaw,roll,'YXZ'));V.set(0,.30,-p).applyQuaternion(b.quaternion);b.position.set(x+V.x,y+V.y,z+p+V.z)}
+  // 허벅지는 골반과 장화 목을 이어 준다. 외투 자락이 같이 살짝 끌려온다
+  legs(){const h=this.bones[0];h.updateMatrix();M.copy(h.matrix).invert();for(const[t,f]of[[7,8],[9,10]]){const b=this.bones[f];V.set(0,-.03,0).applyQuaternion(b.quaternion).add(b.position).applyMatrix4(M).sub(this.rest[t]).normalize();this.bones[t].quaternion.setFromUnitVectors(D,V).slerp(I,.42)}}
   color(hex){this.u.uCoat.value.set(hex)}
   detail(d){const f=d<7?0:d<15?1:2;if(this.fd!==f){this.fd=f;this.fur.geometry=furs[f]}this.fur.visible=d<48}
   dispose(){this.body.material.dispose();this.fur.material.dispose();this.body.skeleton.dispose()}
