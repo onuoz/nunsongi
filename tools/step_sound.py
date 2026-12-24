@@ -1,57 +1,82 @@
-# 진짜 녹음으로 만든 발소리. 원본: Ryding "Footsteps in hard snow" (freesound 94337, CC0), Kenney Impact Sounds (CC0)
-import numpy as np,wave,glob,json,subprocess
+# 듣기 좋은 뽀득 소리. 실제 눈 녹음의 결은 남기고, 날카로운 고음과 튀는 봉우리를 깎고, '뽀'와 '득'의 입모양(공명)을 입힌다.
+# 재료: Ryding "Footsteps in hard snow"(CC0), Kenney Impact Sounds / RPG Audio(CC0). 방울과 첼레스타: MuseScore General 음원(MIT)
+import numpy as np,wave,glob,json,subprocess,mido
 from scipy.signal import butter,sosfilt,sosfiltfilt,resample_poly
 from fractions import Fraction
 SR=44100;W='/home/claude/real/w/'
-def rd(f): w=wave.open(f);return np.frombuffer(w.readframes(w.getnframes()),'<i2')/32768
-def hp(x,f,o=4): return sosfiltfilt(butter(o,f/(SR/2),'high',output='sos'),x)
-def lp(x,f,o=2): return sosfiltfilt(butter(o,f/(SR/2),output='sos'),x)
-def bell(x,f,db,q=1.):                       # 한 대역만 올리고 내리는 EQ
-    A=10**(db/40);w=2*np.pi*f/SR;a=np.sin(w)/(2*q);b0,b1,b2,a0,a1,a2=1+a*A,-2*np.cos(w),1-a*A,1+a/A,-2*np.cos(w),1-a/A
-    return sosfilt([[b0/a0,b1/a0,b2/a0,1,a1/a0,a2/a0]],x)
-def pitch(x,r): f=Fraction(1/r).limit_denominator(60); return resample_poly(x,f.numerator,f.denominator)
-def comp(x,k=.5):                            # 순간 봉우리만 눌러서 바스락거리는 결을 앞으로 꺼낸다
-    e=np.abs(x);e=lp(e,60);e=np.maximum(e,1e-4);return x*(e/e.max())**(-k*.6)
-def fade(x,a=.004,b=.05): x=x.copy();n=int(a*SR);m=int(b*SR);x[:n]*=np.linspace(0,1,n);x[-m:]*=np.linspace(1,0,m)**1.5;return x
-def trim(x,t=.035): e=lp(np.abs(x),90);i=np.where(e>t*e.max())[0];return x[max(0,i[0]-60):i[-1]+400]
-def norm(x,rms=.17,pk=.92): x=x/np.sqrt((x*x).mean())*rms; m=np.abs(x).max(); return np.tanh(x/m*1.25)/np.tanh(1.25)*min(m,pk) if m>pk else x
-R=[rd(f) for f in sorted(glob.glob(W+'default_snow*.wav'))]; K=[rd(f) for f in sorted(glob.glob(W+'footstep_snow*.wav'))]
-def hard(x): x=hp(x,210);x=bell(x,520,-3,1.1);x=bell(x,1500,6,.8);x=bell(x,3300,7,.8);x=lp(x,11000);return comp(x,.35)
-def squeak(x): x=hp(x,330);x=bell(x,1250,8,1.3);x=bell(x,2500,10,1.);x=bell(x,4800,5,.9);x=lp(x,10500);return comp(x,.5)
-def softy(x): x=hp(x,120);x=bell(x,700,3,.9);x=lp(x,4200);return comp(x,.25)
-def join(a,b,t,g=1.):                         # 뒤꿈치 뒤에 발끝을 이어 붙인다
-    i=int(t*SR);y=np.zeros(max(len(a),i+len(b)));y[:len(a)]+=a;y[i:i+len(b)]+=g*b;return y
-F=lambda x:norm(fade(trim(x)))
-H=[fade(trim(hard(x))) for x in R];S=[fade(trim(squeak(x))) for x in R];P=[fade(trim(softy(x))) for x in R]+[fade(trim(softy(x)),.002,.06) for x in K]
-u=lambda x:x/np.sqrt((x*x).mean())
-rng=np.random.default_rng(7);G={}
-# 1 뽀득뽀득: 녹음 두 조각을 뒤꿈치와 발끝으로
-G['a']=[F(join(u(pitch(S[i][:int(.17*SR)],.90+.03*k)),u(pitch(S[j],1.10-.03*k)),.105+.006*k,1.05)) for k,(i,j) in enumerate([(4,1),(0,2),(2,4),(3,0),(1,3),(4,2),(0,4),(2,1)])]
-G['ar']=[F(join(u(pitch(S[i][:int(.12*SR)],1.02)),u(pitch(S[j][:int(.2*SR)],1.18)),.06,1.)) for i,j in [(4,2),(0,4),(2,0),(3,4),(1,2),(4,0)]]
-# 2 단단한 눈: 녹음 한 걸음 그대로
-G['b']=[F(pitch(H[i],r)) for i,r in [(0,1),(1,1),(2,1),(3,1),(4,1),(0,.92),(1,1.07),(2,.94),(4,1.06)]]
-G['br']=[F(pitch(H[i][:int(.24*SR)],1.14)) for i in range(5)]
-# 3 폭신한 눈
-G['c']=[F(pitch(x,.94)) for x in P];G['cr']=[F(pitch(x[:int(.24*SR)],1.08)) for x in P[:8]]
-# 눈 뭉치기, 눈덩이 굴리기도 같은 녹음에서
-G['squeeze']=[norm(F(join(u(pitch(S[i][:int(.10*SR)],1.25)),u(pitch(S[j][:int(.11*SR)],1.42)),.085)),.13) for i,j in [(4,2),(0,1),(2,4)]]
+def rd(f): w=wave.open(f);c=w.getnchannels();return np.frombuffer(w.readframes(w.getnframes()),'<i2').reshape(-1,c).mean(1)/32768
+hp=lambda x,f,o=2:sosfiltfilt(butter(o,f/(SR/2),'high',output='sos'),x)
+lp=lambda x,f,o=2:sosfiltfilt(butter(o,f/(SR/2),output='sos'),x)
+def pitch(x,r): f=Fraction(1/r).limit_denominator(60);return resample_poly(x,f.numerator,f.denominator)
+u=lambda x:x/(np.sqrt((x*x).mean())+1e-9)
+def flat(x,k=.8): e=np.maximum(lp(np.abs(x),35),1e-4);return x/e**k                 # 튀는 봉우리를 눌러 고르게
+def env(n,a,r,hold=0.): t=np.arange(n)/n;e=np.where(t<a,.5-.5*np.cos(np.pi*t/a),1);d=t>a+hold;e[d]=(.5+.5*np.cos(np.pi*(t[d]-a-hold)/(1-a-hold)))**r;return e
+def reso(x,f0,f1,q):                                                                  # 움직이는 공명 하나
+    n=len(x);y=np.zeros(n);x1=x2=y1=y2=0.
+    for i in range(n):
+        if i%32==0: f=f0*(f1/f0)**(i/n);w=2*np.pi*f/SR;al=np.sin(w)/(2*q);a0=1+al;b=al/a0;c1=-2*np.cos(w)/a0;c2=(1-al)/a0
+        v=b*x[i]-b*x2-c1*y1-c2*y2;x2=x1;x1=x[i];y2=y1;y1=v;y[i]=v
+    return y
+S=[u(flat(hp(rd(f),160))) for f in sorted(glob.glob(W+'default_snow*.wav'))]
+C=[rd(W+'creak%d.wav'%i) for i in(1,2,3)]
+SQ=[u(C[0][int(.33*SR):int(.44*SR)]),u(C[1][int(.50*SR):int(.60*SR)]),u(C[2][int(.05*SR):int(.17*SR)]),u(C[1][int(.0*SR):int(.09*SR)])]
+rng=np.random.default_rng(11)
+def cut(L,i,n,r=1.): x=pitch(L[i%len(L)],r);o=int(rng.uniform(0,max(1,len(x)-n)*.6)) if len(x)>n else 0;x=x[o:o+n];return np.pad(x,(0,n-len(x)))
+def ppo(i,d,p,sq):                 # 뽀: 동그랗게 눌리며 살짝 올라간다
+    n=int(d*SR);x=cut(S,i,n,.86*p);y=u(reso(x,430*p,600*p,3.2))+.75*u(reso(x,900*p,1200*p,4.))+.16*u(lp(hp(x,1500),3200));y=u(y)*env(n,.30,1.5)
+    if sq: z=cut(SQ,i,n,.62*p)*env(n,.35,2.2);y=y+sq*u(lp(z,2600))*env(n,.4,1.8)
+    return y
+def deuk(i,d,p,sq):                # 득: 조금 높게 시작해 짧게 닫힌다
+    n=int(d*SR);x=cut(S,i+2,n,1.02*p);y=u(reso(x,620*p,440*p,3.2))+.95*u(reso(x,1650*p,1350*p,4.5))+.22*u(lp(hp(x,1800),3800));y=u(y)*env(n,.18,1.1,.22)
+    if sq: z=cut(SQ,i+1,n,.88*p);y=y+sq*u(lp(z,3200))*env(n,.3,1.6)
+    return y
+def put(L,tot): y=np.zeros(int(tot*SR));[y.__setitem__(slice(int(t*SR),int(t*SR)+len(x)),y[int(t*SR):int(t*SR)+len(x)]+g*x) for t,x,g in L];return y
+def fin(x,rms,top=5200): x=lp(hp(x,140),top,2);x=u(x)*rms;m=np.abs(x).max();lim=rms*4.2;x=np.where(np.abs(x)>lim*.6,np.sign(x)*(lim*.6+lim*.4*np.tanh((np.abs(x)-lim*.6)/(lim*.4))),x);n=int(.012*SR);x[:n//3]*=np.linspace(0,1,n//3);x[-n:]*=np.linspace(1,0,n);return x
+G={}
+v=lambda k:np.exp(rng.normal(0,.045))
+G['a']=[fin(put([(0,ppo(i,.115,v(i),.34),.9),(.105,deuk(i,.12,v(i),.42),1.)],.25),.075) for i in range(9)]
+G['ar']=[fin(put([(0,ppo(i,.075,1.08*v(i),.30),.8),(.06,deuk(i,.085,1.1*v(i),.40),1.)],.16),.070) for i in range(7)]
+G['b']=[fin(put([(0,ppo(i,.12,.92*v(i),0),1.),(.10,deuk(i,.13,.90*v(i),0),.75)],.25),.080,3600) for i in range(9)]
+G['br']=[fin(put([(0,ppo(i,.08,v(i),0),1.),(.06,deuk(i,.085,v(i),0),.7)],.16),.075,3600) for i in range(7)]
+def sab(i,d,p): n=int(d*SR);x=cut(S,i,n,1.1*p);y=u(lp(hp(x,700),4200))*env(n,.22,1.7);return y
+G['c']=[fin(put([(0,sab(i,.12,v(i)),.7),(.085,sab(i+3,.13,1.08*v(i)),1.)],.23),.055,4600) for i in range(9)]
+G['cr']=[fin(put([(0,sab(i,.12,1.06*v(i)),1.)],.13),.055,4600) for i in range(7)]
+G['squeeze']=[fin(put([(0,ppo(i,.07,1.25,.45),.9),(.075,deuk(i,.08,1.3,.5),1.)],.17),.060) for i in range(3)]
 def roll(k):
-    y=np.zeros(int(.8*SR));t=0
-    while t<.46: x=pitch(H[rng.integers(5)][:int(.2*SR)],rng.uniform(.72,.92));x=fade(u(x),.02,.08);i=int(t*SR);y[i:i+len(x)]+=x*rng.uniform(.6,1);t+=rng.uniform(.07,.12)
-    return norm(fade(y[:int(.62*SR)],.03,.14),.15)
+    L=[];t=0.
+    while t<.44: d=rng.uniform(.09,.13);L.append((t,(ppo if rng.random()<.6 else deuk)(int(rng.integers(5)),d,rng.uniform(.72,.9),.22),rng.uniform(.6,1)));t+=d*rng.uniform(.6,.85)
+    return fin(put(L,.62),.060,3400)
 G['roll']=[roll(k) for k in range(6)]
-old=json.load(open('/home/claude/snd/snow.json'));w=wave.open('/home/claude/snd/snow.wav');o=np.frombuffer(w.readframes(w.getnframes()),'<i2')/32768
-for k in('skate','bell'): G[k]=[resample_poly(o[int(a*32000):int((a+d)*32000)],441,320) for a,d in old[k]]
+old=json.load(open('snow.json'));o=rd('snow.wav') if wave.open('snow.wav').getframerate()==SR else resample_poly(rd('snow.wav'),441,320)
+G['skate']=[lp(o[int(a*SR):int((a+d)*SR)],6000)*.8 for a,d in old['skate']]
+# ── 산타: 실제 썰매 방울 녹음을 말발굽 박자로 흔들고, 첼레스타로 징글벨 첫 소절을 얹는다
+bt=60/172
+mel=[(76,1),(76,1),(76,2),(76,1),(76,1),(76,2),(76,1),(79,1),(72,1.5),(74,.5),(76,4),(77,1),(77,1),(77,1.5),(77,.5),(77,1),(76,1),(76,1),(76,.5),(76,.5),(79,1),(79,1),(77,1),(74,1),(72,4)];t=.05+4*bt;me=[]
+for n,l in mel: me.append((t,n,62 if l>=1 else 54,l*bt*.95));t+=l*bt
+def mid(path,ev,ch,prog=None):
+    m=mido.MidiFile(ticks_per_beat=1000);T=mido.MidiTrack();m.tracks.append(T);T.append(mido.MetaMessage('set_tempo',tempo=1000000))
+    if prog is not None: T.append(mido.Message('program_change',channel=ch,program=prog))
+    L=[];[L.extend([(s,1,n,int(v)),(s+d,0,n,0)]) for s,n,v,d in ev];L.sort();p=0
+    for s,on,n,v in L: T.append(mido.Message('note_on' if on else 'note_off',channel=ch,note=n,velocity=v,time=int(round((s-p)*1000))));p=s
+    m.save(path)
+SF='/usr/share/sounds/sf3/MuseScore_General_Full.sf3'
+def syn(ev,ch,prog,out): mid('t.mid',ev,ch,prog);subprocess.run(['fluidsynth','-ni','-R','1','-C','0','-o','synth.reverb.room-size=0.6','-o','synth.reverb.level=0.5','-g','1','-r','44100','-F',out,SF,'t.mid'],capture_output=True);return rd(out)
+h=rd('jb_ms.wav');h=h[int(.1*SR):int(1.2*SR)];c=syn(me,0,8,'sc.wav');n=int(14.2*SR);c=np.pad(c,(0,n))[:n];b=np.zeros(n+SR*2)
+for i in range(33):                                   # 방울은 박자마다 한 번씩만 톡, 금방 잦아든다
+    g=[1,.30,.62,.34][i%4]*rng.uniform(.9,1.08);z=lp(pitch(h,.84*rng.uniform(.985,1.015)),5200);z=z*np.exp(-np.arange(len(z))/SR/(.085+.05*g));k=int((.05+i*bt)*SR);b[k:k+len(z)]+=g*z
+b=b[:n];mx=.34*b/np.abs(b).max()+.95*c/np.abs(c).max();f=int(1.2*SR);mx[-f:]*=np.linspace(1,0,f)**2;G['santa']=[mx/np.abs(mx).max()*.6]
 buf=[];idx={};pos=0;gap=np.zeros(int(.03*SR))
 for k,L in G.items():
     idx[k]=[]
     for x in L: idx[k].append([round(pos/SR,4),round(len(x)/SR,4)]);buf+=[x,gap];pos+=len(x)+len(gap)
-y=np.concatenate(buf);out=wave.open('/home/claude/snd/step.wav','wb');out.setnchannels(1);out.setsampwidth(2);out.setframerate(SR);out.writeframes((np.clip(y,-1,1)*32767).astype('<i2').tobytes());out.close()
-json.dump(idx,open('/home/claude/snd/step.json','w'),separators=(',',':'));subprocess.run(['ffmpeg','-y','-v','error','-i','/home/claude/snd/step.wav','-b:a','160k','/home/claude/snd/snow.mp3'])
-def bal(x):
-    X=np.abs(np.fft.rfft(x))**2;fr=np.fft.rfftfreq(len(x),1/SR);b=lambda a,c:10*np.log10(X[(fr>=a)&(fr<c)].sum()/X.sum());return '<250:%.0f 250-1k:%.0f 1-3k:%.0f 3-8k:%.0f'%(b(0,250),b(250,1e3),b(1e3,3e3),b(3e3,8e3))
-for k in 'a ar b br c squeeze roll'.split(): print(k,len(G[k]),'길이',[round(len(x)/SR,2) for x in G[k]][:5],bal(G[k][0]),'rms',round(float(np.sqrt((G[k][0]**2).mean())),2),'peak',round(float(np.abs(G[k][0]).max()),2))
+y=np.concatenate([np.zeros(0)]+buf);
+def wr(p,y): w=wave.open(p,'wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((np.clip(y,-1,1)*32767).astype('<i2').tobytes());w.close()
+wr('soft.wav',y);json.dump(idx,open('soft.json','w'),separators=(',',':'));subprocess.run(['ffmpeg','-y','-v','error','-i','soft.wav','-b:a','160k','soft.mp3'])
+def info(x):
+    X=np.abs(np.fft.rfft(x))**2;fr=np.fft.rfftfreq(len(x),1/SR);b=lambda a,c:10*np.log10(X[(fr>=a)&(fr<c)].sum()/X.sum()+1e-9);return 'rms %.3f peak %.2f 무게중심 %d Hz | <300:%.0f 300-1k:%.0f 1-2.5k:%.0f 2.5-5k:%.0f >5k:%.0f'%(np.sqrt((x*x).mean()),np.abs(x).max(),(np.sqrt(X)*fr).sum()/np.sqrt(X).sum(),b(0,300),b(300,1e3),b(1e3,2500),b(2500,5000),b(5000,2e4))
+for k in 'a b c ar squeeze roll santa'.split(): print(k,info(G[k][0]))
+p=json.load(open('step.json'));q=rd('step.wav');a,d=p['b'][0];print('지난번 단단한 눈',info(q[int(a*SR):int((a+d)*SR)]));a,d=p['a'][0];print('지난번 뽀득',info(q[int(a*SR):int((a+d)*SR)]))
 import matplotlib;matplotlib.use('Agg');import matplotlib.pyplot as plt
-fig,ax=plt.subplots(2,8,figsize=(24,6))
-for i,(n,x) in enumerate([('a0',G['a'][0]),('a1',G['a'][1]),('a2',G['a'][2]),('ar0',G['ar'][0]),('b0',G['b'][0]),('b2',G['b'][2]),('c0',G['c'][0]),('roll',G['roll'][0])]): ax[0,i].plot(np.arange(len(x))/SR,x,lw=.4);ax[0,i].set_title(n);ax[1,i].specgram(x+1e-9,NFFT=512,Fs=SR,noverlap=448,cmap='magma',vmin=-120);ax[1,i].set_ylim(0,9000)
-plt.tight_layout();plt.savefig('/home/claude/snd/spec2.png',dpi=55)
+fig,ax=plt.subplots(2,7,figsize=(24,6))
+for i,(nm,x) in enumerate([('a0',G['a'][0]),('a3',G['a'][3]),('b0',G['b'][0]),('c0',G['c'][0]),('ar0',G['ar'][0]),('roll',G['roll'][0]),('santa',G['santa'][0])]): ax[0,i].plot(np.arange(len(x))/SR,x,lw=.4);ax[0,i].set_title(nm);ax[1,i].specgram(x+1e-9,NFFT=512 if i<6 else 2048,Fs=SR,noverlap=448,cmap='magma',vmin=-130);ax[1,i].set_ylim(0,7000)
+plt.tight_layout();plt.savefig('spec3.png',dpi=52)

@@ -79,12 +79,14 @@ claude-share{--claude-color:#f5f8ff;--claude-background:rgba(20,30,70,.58);--cla
 #help{position:absolute;right:16px;top:68px;width:min(320px,calc(100vw - 32px));pointer-events:auto;max-height:calc(100dvh - 84px);overflow-y:auto}
 #help h2{font:400 21px Jua,sans-serif;margin:0 0 8px}
 #help dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:15px}
-#fk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 16px}#fk button{height:44px;border-radius:12px;background:#e6ecfb;font-size:14px;font-weight:600;white-space:nowrap}#fk [aria-pressed=true]{background:var(--ink);color:#fff}
+#fk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px}#fk button{height:44px;border-radius:12px;background:#e6ecfb;font-size:14px;font-weight:600;white-space:nowrap}#fk [aria-pressed=true]{background:var(--ink);color:#fff}
+#vl{display:flex;align-items:center;gap:12px;margin:0 0 16px;font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap}#vr{flex:1;height:32px;accent-color:var(--red)}
 #help dt{font-weight:600}#help dd{margin:0;color:var(--soft)}
 #joy{position:absolute;left:22px;bottom:26px;width:124px;height:124px;border-radius:50%;background:rgba(20,30,70,.34);box-shadow:inset 0 0 0 2px rgba(245,248,255,.25);pointer-events:auto;touch-action:none}
 #joy i{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:rgba(245,248,255,.85)}
 #splat{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;filter:drop-shadow(0 4px 6px rgba(40,60,120,.35))}
 #err{position:fixed;inset:auto 16px 16px;background:var(--snow);color:var(--ink);border-radius:16px;padding:14px 18px}
+@media(max-width:620px){#acts{gap:6px}.act{padding:0 13px 0 10px;gap:6px;font-size:14px}.act kbd{display:none}}@media(max-width:400px){.act{padding:0 10px 0 8px;gap:4px;font-size:13px}.act svg{width:20px;height:20px}}
 .touch #acts{left:auto;right:16px;bottom:22px;transform:none;display:grid;grid-template-columns:auto auto;justify-items:end;align-items:end;gap:10px}
 .touch .act{flex-direction:column;justify-content:center;gap:1px;width:66px;height:66px;padding:0;border-radius:50%;font-size:13px;line-height:1.15}
 .touch .act kbd{display:none}.touch #aT{width:88px;height:88px;background:var(--red)}
@@ -106,7 +108,7 @@ claude-share{--claude-color:#f5f8ff;--claude-background:rgba(20,30,70,.58);--cla
     <button class="ic" id="hb" aria-label="조작 방법" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8.8 9a3.3 3.3 0 1 1 4.7 3c-1 .5-1.5 1.100-1.500 2.200M12 18.100v.1"/></svg></button>
   </div>
   <div id="toast" role="status"></div>
-  <div id="help" class="card" hidden><h2>발소리 고르기</h2><div id="fk"><button type="button" data-k="a">뽀득뽀득</button><button type="button" data-k="b">단단한 눈</button><button type="button" data-k="c">폭신한 눈</button></div><h2>이렇게 놀아요</h2><dl id="hl"></dl></div>
+  <div id="help" class="card" hidden><h2>발소리 고르기</h2><div id="fk"><button type="button" data-k="a">뽀득뽀득</button><button type="button" data-k="b">포근포근</button><button type="button" data-k="c">사박사박</button></div><label id="vl">발소리 크기<input type="range" id="vr" min="0" max="100" step="5"></label><h2>이렇게 놀아요</h2><dl id="hl"></dl></div>
   <div id="ring" hidden><span id="rt"></span><i><u id="rb"></u></i></div>
   <div id="deco" hidden><button id="dH">모자</button><button id="dF">표정</button><button id="dS">목도리</button><button id="dD" class="done">완성</button></div>
   <div id="joy" hidden><i></i></div>
@@ -470,7 +472,7 @@ class Actor{
   hop(){if(this.jump||this.fall>0||this.roll)return;this.vy=onIce(this.x,this.z)?5.4:4.7;this.jump=.01;this.jumpN++;if(onIce(this.x,this.z)&&this.sp>1.2)this.spin=1}
   air(dt){if(this.jump){this.vy-=12.5*dt;this.jump+=this.vy*dt;if(this.jump<=0){this.jump=0;this.spin=0;const ice=onIce(this.x,this.z);puff(this.x,this.y+.05,this.z,ice?10:9,ice?1.4:1.1);if(ice)snd.skate(this,1.2);else{snd.foot(this,0,1.15,1);snd.foot(this,1,.8,1,.05)}}}}
   // 한 발을 디딜 때마다 소리, 발자국, 눈가루가 같이 나온다
-  plant(side,run,a=.3){const s=side?-1:1,q=a*SZ,x=this.x+cos(this.ry)*.14*s+sin(this.ry)*q,z=this.z-sin(this.ry)*.14*s+cos(this.ry)*q;footprint(x,z,this.ry);snd.foot(this,side,run?1:.92,run);if(hypot(x-camera.position.x,z-camera.position.z)<22)puff(x,this.y+.04,z,run?5:3,run?1.15:.7)}
+  plant(side,run,a=.3){const s=side?-1:1,q=a*SZ,x=this.x+cos(this.ry)*.092*s+sin(this.ry)*q,z=this.z-sin(this.ry)*.092*s+cos(this.ry)*q;footprint(x,z,this.ry);snd.foot(this,side,run?1:.92,run);if(hypot(x-camera.position.x,z-camera.position.z)<22)puff(x,this.y+.04,z,run?5:3,run?1.15:.7)}
   draw(dt){
     const mv=hypot(this.x-this.lx,this.z-this.lz),d=mv>1.5?0:mv,t=uT.value,ice=onIce(this.x,this.z);this.lx=this.x;this.lz=this.z;
     this.sp+=(min(d/max(dt,.001),9)-this.sp)*(1-exp(-13*dt));const sp=this.sp,m=sst(.08,.85,sp),run=sst(2.35,3.3,sp),turn=angd(this.lr,this.ry)/max(dt,.001);this.lr=this.ry;this.lean+=(clamp(turn*.09*m,-.42,.42)-this.lean)*(1-exp(-8*dt));
@@ -493,7 +495,7 @@ class Actor{
     const ss=sin(this.sph),gl=sst(.4,2,sp)*sk,push=this.id==='me'?this.push||0:sst(1.2,2.4,sp),pl=max(0,ss)*push*gl,pr=max(0,-ss)*push*gl;
     // 몸통: 걸을 때는 딛고 선 순간 가장 높고, 뛸 때는 발이 둘 다 뜬 순간 가장 높다
     const bob=lerp(-.020*cos(2*P),-.042*cos(2*(P-1.16))+.012,run)*w;
-    b[0].position.set((.026-.012*run)*S*w,R[0].y+bob-.014*w+sk*.078-.035*gl,.02*run*w);
+    b[0].position.set((.015-.006*run)*S*w,R[0].y+bob-.014*w+sk*.078-.035*gl,.02*run*w);
     X(0,0,-.13*C*w,-(.050-.02*run)*S*w-this.lean*(.5+.3*sk));
     X(1,.02*idle+(.035+.17*run)*w+sk*.10+.22*gl*(.4+.6*push),.23*C*w+ss*.16*push*gl,.026*S*w-ss*.10*push*gl);
     const look=this.look!=null&&m<.3?clamp(angd(this.ry,this.look),-.9,.9):0;this.hr+=(look-this.hr)*(1-exp(-5*dt));
@@ -502,9 +504,9 @@ class Actor{
     const gait=u=>{u-=floor(u);let z,y=0,a;const off=lerp(.60,.95,run),hit=-.34*(1-run);
       if(u<duty){const k=u/duty;z=reach*(1-2*k);a=k<.2?hit*(1-k/.2):k>.58?off*((k-.58)/.42)**1.6:0}
       else{const k=(u-duty)/(1-duty),e=sst(0,1,k);z=-reach+2*reach*e;y=lerp(.085,.17,run)*sin(PI*k**.85);a=k<.3?lerp(off,off*.8+.25*run,k/.3):lerp(off*.8+.25*run,hit,sst(.3,.96,k))}return[z,y,a]};
-    const L=gait(this.ph),Q=gait(this.ph+.5),bx=.150-.018*w,ib=sk*.078;
-    k.foot(0,bx+.36*pl-this.lean*.06*gl,L[1]*w+ib+.05*pl,L[0]*w+gl*(.05-.26*pl),L[2]*w+.32*pl,.09+.45*pl);
-    k.foot(1,-bx-.36*pr-this.lean*.06*gl,Q[1]*w+ib+.05*pr,Q[0]*w+gl*(.05-.26*pr),Q[2]*w+.32*pr,-.09-.45*pr);
+    const L=gait(this.ph),Q=gait(this.ph+.5),bx=.106-.010*w,ib=sk*.078;
+    k.foot(0,bx+.36*pl-this.lean*.06*gl,L[1]*w+ib+.05*pl,L[0]*w+gl*(.05-.26*pl),L[2]*w+.32*pl,-.01+.46*pl);
+    k.foot(1,-bx-.36*pr-this.lean*.06*gl,Q[1]*w+ib+.05*pr,Q[0]*w+gl*(.05-.26*pr),Q[2]*w+.32*pr,.01-.46*pr);
     // 팔: 앞으로 나간 발의 반대쪽 팔이 나간다. 팔뚝은 조금 늦게 따라온다
     const dn=1.13-.05*w-.05*run*w-.22*gl,sw=lerp(.40,.80,run)*w,Ca=cos(P-.22),Cb=cos(P-.75),bk=gl*(1-push)*.75,eb=.24+.10*w+.95*run*w;
     X(3,Ca*sw-ss*.75*push*gl+bk,0,-(dn+idle*.02));X(4,0,-(eb-.16*Cb*w+.35*push*gl),0);X(5,-Ca*sw+ss*.75*push*gl+bk,0,dn+idle*.02);X(6,0,eb+.16*Cb*w+.35*push*gl,0);
@@ -513,8 +515,8 @@ class Actor{
     if(this.roll){X(1,.34,0,.03*S*w);X(2,-.22,0,0);X(3,-1.32+C*.08*w,0,-1.42);X(5,-1.32-C*.08*w,0,1.42);X(4,0,-.12,0);X(6,0,.12,0)}
     if(this.wv>0){X(5,0,0,-.62+sin(t*13)*.30);X(6,0,0,-.35);b[2].rotation.z+=.13;sy*=1+.02*sin(t*13)}
     if(this.th>0){const q=1-this.th/.42;if(q<.42){const e=sst(0,.42,q);X(5,lerp(0,-2.75,e),0,1.05);b[1].rotation.y=-.45*e;b[1].rotation.x-=.16*e}else{const e=sst(.42,.68,q),f=sst(.72,1,q);X(5,lerp(lerp(-2.75,-.55,e),0,f),0,lerp(1.05,1.13,f));X(6,0,.1,0);b[1].rotation.y=lerp(-.45,.42,e)*(1-f);b[1].rotation.x+=.26*e*(1-f)}}
-    if(this.jump){const u=clamp(this.vy/5,-1,1),h=min(1,this.jump/.25);if(this.spin){X(3,-.9,0,-1.5);X(5,-.9,0,1.5);X(4,0,-1.5,0);X(6,0,1.5,0);k.foot(0,.085,ib,.03,.45*h,0);k.foot(1,-.085,ib+.03*h,-.03,.6*h,0)}else{X(3,-.25,0,-.25-.4*(1-abs(u)));X(5,-.25,0,.25+.4*(1-abs(u)));const up=.09*h*(1-abs(u)*.5);k.foot(0,.16,ib+up,.10*h,max(0,u)*.7*h);k.foot(1,-.16,ib+up*.6,-.12*h,max(.25,u)*.8*h)}sy*=1+.06*u}
-    if(this.fall>0){const T=1.25-fallT,e=T<.24?sst(0,.24,T):this.fall<.4?sst(0,.4,this.fall):1,kk=sin(t*17)*e;X(0,-1.42*e,0,0);b[0].position.set(0,lerp(R[0].y,.235,e),-.12*e);X(1,.12*e,0,0);X(2,.28*e,0,0);X(3,-.3,0,-lerp(1.1,-.15,e));X(5,-.3,0,lerp(1.1,-.15,e));k.foot(0,.15+.06*e,(.16+.10*kk)*e,.40*e,-1.25*e,.25*e);k.foot(1,-.15-.06*e,(.16-.10*kk)*e,.40*e,-1.25*e,-.25*e)}
+    if(this.jump){const u=clamp(this.vy/5,-1,1),h=min(1,this.jump/.25);if(this.spin){X(3,-.9,0,-1.5);X(5,-.9,0,1.5);X(4,0,-1.5,0);X(6,0,1.5,0);k.foot(0,.085,ib,.03,.45*h,0);k.foot(1,-.085,ib+.03*h,-.03,.6*h,0)}else{X(3,-.25,0,-.25-.4*(1-abs(u)));X(5,-.25,0,.25+.4*(1-abs(u)));const up=.09*h*(1-abs(u)*.5);k.foot(0,.115,ib+up,.10*h,max(0,u)*.7*h);k.foot(1,-.115,ib+up*.6,-.12*h,max(.25,u)*.8*h)}sy*=1+.06*u}
+    if(this.fall>0){const T=1.25-fallT,e=T<.24?sst(0,.24,T):this.fall<.4?sst(0,.4,this.fall):1,kk=sin(t*17)*e;X(0,-1.42*e,0,0);b[0].position.set(0,lerp(R[0].y,.235,e),-.12*e);X(1,.12*e,0,0);X(2,.28*e,0,0);X(3,-.3,0,-lerp(1.1,-.15,e));X(5,-.3,0,lerp(1.1,-.15,e));k.foot(0,.11+.06*e,(.16+.10*kk)*e,.40*e,-1.25*e,.25*e);k.foot(1,-.11-.06*e,(.16-.10*kk)*e,.40*e,-1.25*e,-.25*e)}
     k.legs();
     this.g.position.set(this.x,this.y+this.jump-.008*w,this.z);this.g.rotation.y=this.ry+(this.spin?(1-clamp((this.vy+5.4)/10.8,0,1))*TAU*2:0);this.g.scale.set(SZ*(2-sy),SZ*sy,SZ*(2-sy))}
   rollBall(d){if(this.roll){if(!this.rb){this.rb=new THREE.Mesh(ball(1,24,18),snowMat);this.rb.castShadow=true;scene.add(this.rb);this.rq=new THREE.Quaternion()}const o=this.roll+.40,x=this.x+sin(this.ry)*o,z=this.z+cos(this.ry)*o;this.rb.visible=true;this.rb.position.set(x,floorY(x,z)+this.roll*.92,z);this.rb.scale.setScalar(this.roll);
@@ -571,35 +573,40 @@ function struck(a,by){if(a.inv>0)return;knock(a);a.hitN++;a.hitBy=by;a.vx=a.vz=0
 function landed(a){score.hit++;showScore();snd.ding();me.joy=1.6;toast(`${a.name} 명중!`)}
 
 /* ───────── 소리: 뽀득뽀득 눈 소리가 주인공, 음악은 멀리서 ───────── */
-const snd=(()=>{let ac,master,wet,mus,fx,buf=null,shift=0,on=saved.snd!==0,mOn=saved.mus!==0,kind=['a','b','c'].includes(saved.step)?saved.step:'a',next=0,ti=0,ni=0;const last={},IDX={"a":[[0.0,0.4305],[0.4605,0.4041],[0.8946,0.4097],[1.3343,0.374],[1.7383,0.3939],[2.1622,0.4637],[2.6559,0.4705],[3.1563,0.5471]],"ar":[[3.7334,0.2295],[3.9929,0.2295],[4.2524,0.2295],[4.5119,0.2295],[4.7714,0.2295],[5.0309,0.2295]],"b":[[5.2904,0.2519],[5.5722,0.3565],[5.9588,0.3142],[6.303,0.2609],[6.5938,0.3039],[6.9278,0.2725],[7.2303,0.334],[7.5943,0.3335],[7.9578,0.2874]],"br":[[8.2752,0.2105],[8.5158,0.2105],[8.7563,0.2086],[8.9949,0.2105],[9.2354,0.2105]],"c":[[9.476,0.2649],[9.7709,0.3638],[10.1647,0.3343],[10.5291,0.2785],[10.8376,0.3232],[11.1908,0.1605],[11.3813,0.1622],[11.5735,0.1624],[11.7659,0.172],[11.9679,0.1658]],"cr":[[12.1637,0.2215],[12.4153,0.2215],[12.6667,0.2219],[12.9186,0.2222],[13.1709,0.2222],[13.4231,0.1415],[13.5946,0.1427],[13.7673,0.1429]],"squeeze":[[13.9402,0.1625],[14.1327,0.1625],[14.3252,0.1625]],"roll":[[14.5177,0.62],[15.1677,0.62],[15.8177,0.62],[16.4677,0.62],[17.1177,0.62],[17.7677,0.62]],"skate":[[18.4177,0.3809],[18.8286,0.4407],[19.2993,0.3837],[19.713,0.3787],[20.1217,0.3829],[20.5346,0.3695]],"bell":[[20.9341,0.4962],[21.4604,0.497],[21.9874,0.4988]]};
-  const raw=fetch('snow-3.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+const snd=(()=>{let ac,master,wet,mus,fx,step,buf=null,shift=0,on=saved.snd!==0,mOn=saved.mus!==0,kind=saved.sv===4&&['a','b','c'].includes(saved.step)?saved.step:'a',vol=saved.sv===4&&saved.vol>=0?min(100,saved.vol):50,fly1=null,next=0,ti=0,ni=0;const last={},IDX={"a":[[0.0,0.25],[0.28,0.25],[0.56,0.25],[0.84,0.25],[1.12,0.25],[1.4,0.25],[1.68,0.25],[1.96,0.25],[2.24,0.25]],"ar":[[2.52,0.16],[2.71,0.16],[2.9,0.16],[3.09,0.16],[3.28,0.16],[3.47,0.16],[3.66,0.16]],"b":[[3.85,0.25],[4.13,0.25],[4.41,0.25],[4.69,0.25],[4.97,0.25],[5.25,0.25],[5.53,0.25],[5.81,0.25],[6.09,0.25]],"br":[[6.37,0.16],[6.56,0.16],[6.75,0.16],[6.94,0.16],[7.13,0.16],[7.32,0.16],[7.51,0.16]],"c":[[7.7,0.23],[7.96,0.23],[8.22,0.23],[8.48,0.23],[8.74,0.23],[9.0,0.23],[9.26,0.23],[9.52,0.23],[9.78,0.23]],"cr":[[10.04,0.13],[10.2,0.13],[10.36,0.13],[10.52,0.13],[10.68,0.13],[10.84,0.13],[11.0,0.13]],"squeeze":[[11.16,0.17],[11.36,0.17],[11.56,0.17]],"roll":[[11.76,0.62],[12.41,0.62],[13.06,0.62],[13.71,0.62],[14.36,0.62],[15.01,0.62]],"skate":[[15.66,0.3809],[16.0709,0.4407],[16.5416,0.3837],[16.9553,0.3787],[17.364,0.3829],[17.7769,0.3695]],"santa":[[18.1764,14.2]]};
+  const raw=fetch('snow-4.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
   const N={C:0,D:2,E:4,F:5,G:7,A:9,B:11},note=s=>{const m=s.match(/^([A-G])(#?)(\d)$/);return 440*2**((N[m[1]]+(m[2]?1:0)+(+m[3]+1)*12-69)/12)};
   const S=[[.42,'E5 1 E5 1 E5 2 E5 1 E5 1 E5 2 E5 1 G5 1 C5 1.5 D5 .5 E5 4 F5 1 F5 1 F5 1.5 F5 .5 F5 1 E5 1 E5 1 E5 .5 E5 .5 E5 1 D5 1 D5 1 E5 1 D5 2 G5 2 E5 1 E5 1 E5 2 E5 1 E5 1 E5 2 E5 1 G5 1 C5 1.5 D5 .5 E5 4 F5 1 F5 1 F5 1.5 F5 .5 F5 1 E5 1 E5 1 E5 .5 E5 .5 G5 1 G5 1 F5 1 D5 1 C5 4'],
   [.62,'G4 1.5 A4 .5 G4 1 E4 3 G4 1.5 A4 .5 G4 1 E4 3 D5 2 D5 1 B4 3 C5 2 C5 1 G4 3 A4 2 A4 1 C5 1.5 B4 .5 A4 1 G4 1.5 A4 .5 G4 1 E4 3 A4 2 A4 1 C5 1.5 B4 .5 A4 1 G4 1.5 A4 .5 G4 1 E4 3 D5 2 D5 1 F5 1.5 D5 .5 B4 1 C5 3 E5 3 C5 1 G4 1 E4 1 G4 1.5 F4 .5 D4 1 C4 5'],
   [.4,'G5 1.5 F5 .5 E5 1 D5 1 C5 1 D5 1 E5 1 C5 1 D5 .5 E5 .5 F5 .5 D5 .5 E5 1.5 D5 .5 C5 1 B4 1 C5 2 G5 1.5 F5 .5 E5 1 D5 1 C5 1 D5 1 E5 1 C5 1 D5 .5 E5 .5 F5 .5 D5 .5 E5 1.5 D5 .5 C5 1 B4 1 C5 2 D5 1.5 E5 .5 F5 1 D5 1 E5 1.5 F5 .5 G5 1 D5 1 E5 .5 F#5 .5 G5 1 A5 .5 B5 .5 C6 1 B5 1 A5 1 G5 2 G5 1.5 F5 .5 E5 1 D5 1 C5 1 D5 1 E5 1 C5 1 A5 .5 A5 .5 A5 .5 A5 .5 G5 1.5 F5 .5 E5 1 D5 1 C5 3']
   ].map(([b,s])=>{const a=s.split(' '),n=[];for(let i=0;i<a.length;i+=2)n.push([note(a[i]),a[i+1]*b]);return n});
   function init(){if(ac)return ac.resume();const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();const lim=ac.createDynamicsCompressor();lim.threshold.value=-9;lim.ratio.value=5;lim.attack.value=.002;lim.release.value=.12;lim.connect(ac.destination);
-    master=ac.createGain();master.gain.value=on?1:0;master.connect(lim);fx=ac.createGain();fx.gain.value=1;fx.connect(master);
+    master=ac.createGain();master.gain.value=on?1:0;master.connect(lim);fx=ac.createGain();fx.gain.value=1;fx.connect(master);step=ac.createGain();step.gain.value=loud();step.connect(master);
     raw.then(a=>a&&ac.decodeAudioData(a.slice(0),b=>{const d=b.getChannelData(0);let i=0;while(i<d.length&&abs(d[i])<.02)i++;shift=max(0,i/b.sampleRate-.002);buf=b},()=>{}));
     const len=ac.sampleRate*2.8,ir=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3}
     wet=ac.createConvolver();wet.buffer=ir;mus=ac.createGain();mus.gain.value=mOn?.05:0;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3600;mus.connect(lp);lp.connect(master);const wg=ac.createGain();wg.gain.value=.9;lp.connect(wet);wet.connect(wg).connect(master);
     const w=noise(4);w.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=260;const g=ac.createGain();g.gain.value=.02;w.connect(f).connect(g).connect(master);w.start();next=ac.currentTime+1;
     setInterval(()=>{if(document.hidden||ac.state!=='running'||!mOn){next=max(next,ac.currentTime+.2);return}while(next<ac.currentTime+.5){const[fq,l]=S[ti][ni];pluck(fq,next,1);if(l>.55)pluck(fq/2,next+.012,.35);next+=l;if(++ni>=S[ti].length){ni=0;ti=(ti+1)%S.length;next+=3}}},140)}
   // 녹음 띠에서 한 조각을 골라 튼다. 같은 조각이 연달아 나오지 않는다
-  function play(kind,v,{rate=1,pan=0,when=0,cut=0}={}){if(!ac||!on||!buf||v<.012)return;const L=IDX[kind];let i;do i=floor(Math.random()*L.length);while(L.length>1&&i===last[kind]);last[kind]=i;const n=ac.createBufferSource(),g=ac.createGain();n.buffer=buf;n.playbackRate.value=rate*rnd(.955,1.05);g.gain.value=v*rnd(.86,1.05);let o=n.connect(g);
-    if(cut){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=cut;o=o.connect(f)}if(ac.createStereoPanner&&pan){const p=ac.createStereoPanner();p.pan.value=clamp(pan,-.8,.8);o=o.connect(p)}o.connect(fx);n.start(ac.currentTime+when,shift+L[i][0],L[i][1]+.01);if(api.log)api.log(kind,v)}
+  function play(kind,v,{rate=1,pan=0,when=0,cut=0,bus=fx}={}){if(!ac||!on||!buf||v<.012)return;const L=IDX[kind];let i;do i=floor(Math.random()*L.length);while(L.length>1&&i===last[kind]);last[kind]=i;const n=ac.createBufferSource(),g=ac.createGain();n.buffer=buf;n.playbackRate.value=rate*rnd(.97,1.035);g.gain.value=v*rnd(.88,1.04);let o=n.connect(g);
+    if(cut){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=cut;o=o.connect(f)}if(ac.createStereoPanner&&pan){const p=ac.createStereoPanner();p.pan.value=clamp(pan,-.8,.8);o=o.connect(p)}o.connect(bus);n.start(ac.currentTime+when,shift+L[i][0],L[i][1]+.01);if(api.log)api.log(kind,v)}
   // 듣는 자리에서의 크기, 좌우, 먹먹함
+  const loud=()=>2.6*(vol/100)**1.5;
   const at=(x,z,far)=>{const l=started?me:{x:camera.position.x,z:camera.position.z},d=hypot(x-l.x,z-l.z),k=clamp(1-d/far,0,1);return{v:k*k,pan:clamp(((x-l.x)*cos(cam.yaw)-(z-l.z)*sin(cam.yaw))/7,-1,1)*.7,cut:d>1?lerp(9000,1700,clamp(d/far,0,1)):0}};
   function pluck(f,t,v,out=mus){for(const[k,a,d]of[[1,1,1.7],[3.01,.28,.7],[6.1,.08,.25]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*v,t+.004);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.05)}}
   function noise(s){const b=ac.createBuffer(1,ac.sampleRate*s,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const n=ac.createBufferSource();n.buffer=b;return n}
   function burst(fr,q,len,v,type='bandpass',to){if(!ac||!on)return;const n=noise(len),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;f.type=type;f.frequency.setValueAtTime(fr,t);if(to)f.frequency.exponentialRampToValueAtTime(to,t+len);f.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);n.connect(f).connect(g).connect(master);n.start()}
   const api={init,
-    foot(a,side,v,run,when=0){const mine=a.id==='me'&&started,q=mine?{v:1,pan:0,cut:0}:at(a.x,a.z,13);if(!mine)q.v*=.42;if(q.v<.02)return;const hard=hypot(a.x,a.z)<10.4;play(run?kind+'r':kind,1.05*v*q.v*(hard?.8:1),{rate:(side?1.03:.97)*(hard?1.06:1),pan:q.pan+(mine?(side?.2:-.2):0),cut:q.cut,when})},
-    skate(a,v){const mine=a.id==='me'&&started,q=mine?{v:1,pan:0,cut:0}:at(a.x,a.z,16);play('skate',.62*v*q.v*(mine?1:.5),{pan:q.pan,cut:q.cut,rate:.94+.12*v})},
-    roll(a){const q=a.id==='me'?{v:1,pan:0}:at(a.x,a.z,12);play('roll',.62*q.v*(a.id==='me'?1:.5),{rate:lerp(1.18,.82,clamp(a.roll/.6,0,1)),pan:q.pan})},
-    squeeze(){play('squeeze',.55)},step(k){kind=k;[0,1,2,3].forEach(i=>play(k,1,{rate:i&1?1.03:.97,pan:i&1?.2:-.2,when:.05+i*.46}))},get kind(){return kind},bell(v,pan){play('bell',v,{pan})},
-    throw(v=1){burst(700,.9,.2,.13*v,'bandpass',2200)},splat(x,z,k=1){const q=at(x,z,22);if(q.v>.03){burst(900,.6,.16,.34*q.v*k,'lowpass',260);play('br',.4*q.v*k,{rate:1.3,pan:q.pan,cut:q.cut})}},oof(){burst(600,.5,.3,.5,'lowpass',160);play('c',.9,{rate:.85})},ding(){if(ac&&on){const t=ac.currentTime;pluck(1568,t,.13,master);pluck(2093,t+.09,.13,master)}},tada(){if(ac&&on)[1047,1319,1568,2093].forEach((f,i)=>pluck(f,ac.currentTime+i*.1,.13,master))},pop(){play('squeeze',.8,{rate:.9})},
-    duck(m){if(ac&&mOn)mus.gain.setTargetAtTime(m?.030:.055,ac.currentTime,.6)},get ready(){return!!buf},get on(){return on},get mus(){return mOn},toggle(){on=!on;if(ac)master.gain.setTargetAtTime(on?1:0,ac.currentTime,.05)},toggleMus(){mOn=!mOn;if(ac)mus.gain.setTargetAtTime(mOn?.05:0,ac.currentTime,.15)}};return api})();
+    // 내 발소리가 주인공. 남의 발소리는 가까이 왔을 때만 조그맣게
+    foot(a,side,v,run,when=0){const mine=a.id==='me'&&started,q=mine?{v:1,pan:0,cut:0}:at(a.x,a.z,a.rem?9:6);if(!mine)q.v*=a.rem?.34:.20;if(q.v<.02)return;play(run?kind+'r':kind,v*q.v,{rate:side?1.025:.975,pan:q.pan+(mine?(side?.14:-.14):0),cut:q.cut,when,bus:step})},
+    skate(a,v){const mine=a.id==='me'&&started,q=mine?{v:1,pan:0,cut:0}:at(a.x,a.z,16);play('skate',.40*v*q.v*(mine?1:.4),{pan:q.pan,cut:q.cut,rate:.94+.12*v})},
+    roll(a){const q=a.id==='me'?{v:1,pan:0}:at(a.x,a.z,12);play('roll',.9*q.v*(a.id==='me'?1:.4),{rate:lerp(1.12,.86,clamp(a.roll/.6,0,1)),pan:q.pan,bus:step})},
+    squeeze(){play('squeeze',.8,{bus:step})},step(k){kind=k;[0,1,2,3].forEach(i=>play(k,1,{rate:i&1?1.025:.975,pan:i&1?.14:-.14,when:.05+i*.36,bus:step}))},get kind(){return kind},get vol(){return vol},setVol(v,test){vol=clamp(+v||0,0,100);if(step)step.gain.setTargetAtTime(loud(),ac.currentTime,.02);if(test)play(kind,1,{bus:step})},
+    // 산타가 지나가는 14초짜리 한 곡. 멀리서 다가왔다가 멀어진다
+    santa(){if(!ac||!on||!buf)return;const n=ac.createBufferSource(),g=ac.createGain(),p=ac.createStereoPanner?.(),f=ac.createBiquadFilter();n.buffer=buf;f.type='lowpass';f.frequency.value=2200;g.gain.value=0;let o=n.connect(f).connect(g);if(p)o=o.connect(p);o.connect(master);const w=ac.createGain();w.gain.value=.35;o.connect(w).connect(wet);const[a,d]=IDX.santa[0];n.start(0,shift+a,d);fly1={g,p,f};if(mOn)mus.gain.setTargetAtTime(.004,ac.currentTime,.5);n.onended=()=>{fly1=null;if(mOn)mus.gain.setTargetAtTime(.05,ac.currentTime,1.2)}},
+    santaAt(v,pan){if(!fly1)return;const t=ac.currentTime;fly1.g.gain.setTargetAtTime(v*.34,t,.12);fly1.f.frequency.setTargetAtTime(1500+4200*v,t,.12);fly1.p?.pan.setTargetAtTime(pan,t,.12)},
+    throw(v=1){burst(600,.8,.2,.07*v,'bandpass',1700)},splat(x,z,k=1){const q=at(x,z,18);if(q.v>.04){burst(700,.5,.12,.07*q.v*k,'lowpass',240);play('br',.7*q.v*k,{rate:1.12,pan:q.pan,cut:q.cut})}},oof(){burst(480,.5,.22,.085,'lowpass',150);play('b',.8,{rate:.84})},ding(){if(ac&&on){const t=ac.currentTime;pluck(1568,t,.13,master);pluck(2093,t+.09,.13,master)}},tada(){if(ac&&on)[1047,1319,1568,2093].forEach((f,i)=>pluck(f,ac.currentTime+i*.1,.13,master))},pop(){play('squeeze',.8,{rate:.9})},
+    duck(m){if(ac&&mOn&&!fly1)mus.gain.setTargetAtTime(m?.030:.055,ac.currentTime,.6)},get ready(){return!!buf},get on(){return on},get mus(){return mOn},toggle(){on=!on;if(ac)master.gain.setTargetAtTime(on?1:0,ac.currentTime,.05)},toggleMus(){mOn=!mOn;if(ac)mus.gain.setTargetAtTime(mOn?.05:0,ac.currentTime,.15)}};return api})();
 
 /* ───────── 나, 마을 꼬마들 ───────── */
 const A1=['포근한','졸린','반짝이는','수줍은','씩씩한','느긋한','말랑한','용감한','하얀','간지러운'],A2=['눈송이','벙어리장갑','순록','귤','군밤','솜사탕','호빵','고드름','양말','다람쥐'];
@@ -697,7 +704,8 @@ $('hl').innerHTML=(touch?[['걷기','왼쪽 동그라미. 끝까지 밀면 뛰�
 const sndUI=()=>{$('sw1').toggleAttribute('hidden',!snd.on);$('sw0').toggleAttribute('hidden',snd.on);$('sw1').style.display=snd.on?'':'none';$('sw0').style.display=snd.on?'none':'';$('snd').setAttribute('aria-label',snd.on?'소리 끄기':'소리 켜기')};sndUI();$('snd').onclick=()=>{snd.init();snd.toggle();sndUI();save()};
 const musUI=()=>{$('mx').style.display=snd.mus?'none':'';$('mu').setAttribute('aria-label',snd.mus?'음악 끄기':'음악 켜기')};musUI();$('mu').onclick=()=>{snd.init();snd.toggleMus();musUI();save()};
 const fkUI=()=>document.querySelectorAll('#fk button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===snd.kind));fkUI();document.querySelectorAll('#fk button').forEach(b=>b.onclick=()=>{snd.init();snd.step(b.dataset.k);fkUI();save()});
-const save=()=>store.set({step:snd.kind,v:2,n:cfg.n,c:cfg.c,sm:mySM,snd:snd.on?1:0,mus:snd.mus?1:0});
+$('vr').value=snd.vol;$('vr').oninput=e=>{snd.init();snd.setVol(e.target.value)};$('vr').onchange=e=>{snd.setVol(e.target.value,1);save();e.target.blur()};
+const save=()=>store.set({sv:4,vol:snd.vol,step:snd.kind,v:2,n:cfg.n,c:cfg.c,sm:mySM,snd:snd.on?1:0,mus:snd.mus?1:0});
 $('nick').value=cfg.n;$('nick').oninput=e=>{cfg.n=e.target.value.trim().slice(0,10)||cfg.n};$('dice').onclick=()=>$('nick').value=cfg.n=newName();
 const look=()=>{me.dress(cfg.n,cfg.c);[...$('sw').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===cfg.c))};
 $('sw').innerHTML=COL.map((c,i)=>`<button type="button" aria-label="${CNAME[i]}"><i style="background:${c}"></i></button>`).join('');[...$('sw').children].forEach((b,i)=>b.onclick=()=>{cfg.c=i;look();me.joy=1.1});look();
@@ -777,12 +785,12 @@ function moveMe(dt){
   let n=null,nd=4.5;for(const q of actors.values())if(q!==me&&!q.hide){const d=hypot(q.x-me.x,q.z-me.z);if(d<nd){nd=d;n=q}}me.look=n?atan2(n.x-me.x,n.z-me.z):null}
 /* 산타: 보고 있는 쪽 하늘을 가로질러 간다 */
 const fly={t:-1,next:5,n:0,b:0,c:[0,0],yaw:0,s:1};sleigh.rotation.order='YZX';
-function santa(dt){if(fly.t<0){fly.next-=dt;if(fly.next>0)return;fly.t=0;fly.n++;fly.s=fly.n%2?1:-1;fly.yaw=started?cam.yaw:0;fly.c=started?[me.x,me.z]:[0,18];if(started&&fly.n<4)toast('방울 소리가 들려요. 산타가 지나가요!',3000)}
+function santa(dt){if(fly.t<0){fly.next-=dt;if(fly.next>0)return;fly.t=0;fly.n++;fly.s=fly.n%2?1:-1;fly.yaw=started?cam.yaw:0;fly.c=started?[me.x,me.z]:[0,18];snd.santa();if(started&&fly.n<4)toast('산타가 지나가요!',3000)}
   fly.t+=dt;const D=14,u=fly.t/D;if(u>=1){fly.t=-1;fly.next=started?70:26;sleigh.visible=false;return}
   const s=(u-.5)*160*fly.s,fx=-sin(fly.yaw),fz=-cos(fly.yaw),rx=cos(fly.yaw),rz=-sin(fly.yaw),far=54+10*abs(u-.5),x=fly.c[0]+fx*far+rx*s,z=fly.c[1]+fz*far+rz*s,y=18.5+5*sin(u*PI)+.7*sin(uT.value*1.8);
   sleigh.visible=true;sleigh.position.set(x,y,z);sleigh.rotation.set(0,atan2(-rz*fly.s,rx*fly.s),.22*cos(u*PI)+.03*sin(uT.value*1.8));
   if(Math.random()<dt*70)puff(x-rx*fly.s*rnd(1,4),y+rnd(-.3,1.2),z-rz*fly.s*rnd(1,4),1,.8,[2,1.5,.7]);
-  if((fly.b-=dt)<0){fly.b=.165;const d=hypot(x-camera.position.x,z-camera.position.z);snd.bell(.5*clamp(1-d/105,0,1)*sst(0,.12,u)*sst(1,.86,u),clamp(s/70,-.8,.8)*fly.s*(fly.s>0?1:1))}}
+  const d=hypot(x-camera.position.x,z-camera.position.z);const m=camera.matrixWorld.elements;snd.santaAt(sst(100,52,d),clamp(((x-camera.position.x)*m[0]+(z-camera.position.z)*m[2])/80,-.7,.7))}
 const cp=new THREE.Vector3(0,2.2,24),ct=new THREE.Vector3(0,2.6,0);let introT=0;
 function moveCam(dt){
   if(!started){introT+=dt;const wide=innerWidth>700,s=calm?0:sin(introT*.22);const X=wide?-.95:0;cp.set(X+s*.3,wide?1.12+.05*s:1.35,me.z+(wide?4.5:6.6));camera.position.copy(cp);camera.lookAt(X+s*.08,wide?1.62:-.12,me.z-1);ct.set(me.x,me.y+1.3,me.z);return}
