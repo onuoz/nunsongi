@@ -1,51 +1,52 @@
-# 가볍고 귀여운 발소리. 아주 짧은 두 음 '뽀'와 '득'을 부드러운 음으로 새로 만들고, 눈 결은 공기처럼 살짝만 얹는다.
-import numpy as np,json,glob,importlib.util,sys,io,contextlib
-from scipy.signal import butter,sosfiltfilt
-SR=44100;W='/home/claude/real/w/';rng=np.random.default_rng(5)
-import wave
-def rd(f): w=wave.open(f);c=w.getnchannels();return np.frombuffer(w.readframes(w.getnframes()),'<i2').reshape(-1,c).mean(1)/32768
-hp=lambda x,f,o=2:sosfiltfilt(butter(o,f/(SR/2),'high',output='sos'),x)
-lp=lambda x,f,o=2:sosfiltfilt(butter(o,f/(SR/2),output='sos'),x)
-S=[rd(f) for f in sorted(glob.glob(W+'default_snow*.wav'))]
-def air(n,a,b):                                        # 눈 결: 고르게 편 뒤 가벼운 윗부분만
-    s=S[rng.integers(len(S))];o=int(rng.uniform(.1,.5)*max(1,len(s)-n));x=s[o:o+n];x=np.pad(x,(0,n-len(x)));x=x/np.maximum(lp(np.abs(x),40),2e-3)**.85;x=lp(hp(x,a),b);return x/(np.abs(x).max()+1e-9)
-def note(f0,f1,d,att,dec,h2=.16,h3=.03,breath=.0,curve=1.,tail=.35):   # 매끈한 짧은 음. 음높이가 살짝 미끄러진다
-    n=int(d*SR);t=np.arange(n)/SR;u=np.clip(t/(d*.75),0,1)**curve;f=f0*(f1/f0)**u;f=f*(1+.006*lp(rng.normal(0,1,n),60)*30)
-    p=2*np.pi*np.cumsum(f)/SR;y=np.sin(p)+h2*np.sin(2*p+.4)+h3*np.sin(3*p+1.1)
-    e=np.where(t<att,.5-.5*np.cos(np.pi*t/att),np.exp(-(t-att)/dec));e*=np.clip((d-t)/(.25*d),0,1)**1.5
-    y=y*e
-    if breath: y+=breath*air(n,1800,5200)*e**.7
-    return y
-def mix(L,tot): y=np.zeros(int(tot*SR));[y.__setitem__(slice(int(t*SR),int(t*SR)+len(x)),y[int(t*SR):int(t*SR)+len(x)]+g*x) for t,x,g in L];return y
-def out(x,pk): x=lp(hp(x,260),6500);x=x/np.abs(x).max()*pk;n=int(.002*SR);x[:n]*=np.linspace(0,1,n);m=int(.008*SR);x[-m:]*=np.linspace(1,0,m);return x
-j=lambda s=.035:float(np.exp(rng.normal(0,s)))
-# 뽀: 동그랗게 올라가는 음. 득: 살짝 높은 데서 톡 닫히는 음
-bbo=lambda k,b=.28:note(560*k,800*k,.075,.010,.020,.14,.02,b,.8)
-deuk=lambda k,b=.34:note(930*k,720*k,.060,.004,.013,.20,.05,b,.7)
-def G():
-    g={}
-    g['a']=[out(mix([(0,bbo(p:=j()),.85),(.072,deuk(p*j(.02)),1.)],.145),.20) for _ in range(8)]
-    g['ar']=[out(mix([(0,bbo(p:=1.06*j(),.2),.7),(.050,deuk(p),1.)],.115),.17) for _ in range(6)]
-    pop=lambda k:note(430*k,900*k,.070,.005,.015,.08,.0,.08,1.3)                                          # 물방울처럼 뽁
-    g['b']=[out(mix([(0,pop(j(.06)),1.)],.08),.20) for _ in range(8)];g['br']=[out(mix([(0,pop(1.1*j(.06)),1.)],.08),.17) for _ in range(6)]
-    def saf(d,a,b): n=int(d*SR);t=np.arange(n)/n;return air(n,a,b)*np.sin(np.pi*t**.55)**2
-    g['c']=[out(mix([(0,saf(.075,1500,4600),.55),(.060,saf(.075,1900,5200),.8)],.145),.095) for _ in range(8)];g['cr']=[out(mix([(0,saf(.075,1700,5000),1.)],.085),.085) for _ in range(6)]
-    puf=lambda k:note(300*k,235*k,.10,.012,.022,.10,.0,0)
-    def pok(k): return mix([(0,puf(k),1.),(0,saf(.085,900,2600),.30)],.11)
-    g['d']=[out(pok(j(.05)),.24) for _ in range(8)];g['dr']=[out(pok(1.1*j(.05)),.20) for _ in range(6)]
-    g['squeeze']=[out(mix([(0,bbo(1.3*j()),.8),(.06,deuk(1.35*j()),1.)],.13),.16) for _ in range(3)]
-    def roll():
-        L=[];t=0.
-        while t<.36: L.append((t,saf(.09,900,3000),rng.uniform(.5,.8)));t+=rng.uniform(.045,.07)
-        L.append((rng.uniform(.03,.1),bbo(.8*j(),.1),.32));L.append((rng.uniform(.2,.28),deuk(.8*j(),.1),.28));return out(mix(L,.5),.12)
-    g['roll']=[roll() for _ in range(6)]
-    return g
+# 가벼운 눈 발소리. 진짜 눈 녹음의 알갱이(뽀드득의 결)는 그대로 살리고, 묵직한 저음과 쉬익 하는 바탕 잡음만 뺀다. 작은 발처럼 살짝 높게.
+# 재료: Ryding "Footsteps in hard snow"(CC0), Kenney Impact Sounds(CC0)
+import numpy as np,json,glob,wave,subprocess,sys
+from scipy.signal import butter,sosfiltfilt,resample_poly,stft,istft
+from scipy.ndimage import median_filter
+from fractions import Fraction
+sys.path.insert(0,'/home/claude/snd')
+from light import note,rd,hp,lp,SR,W
+rng=np.random.default_rng(8)
+def pitch(x,r): f=Fraction(1/r).limit_denominator(60);return resample_poly(x,f.numerator,f.denominator)
+def dehiss(x,k=1.6):                                   # 늘 깔리는 잡음은 빼고 톡톡 튀는 알갱이만 남긴다
+    n=512;f,t,Z=stft(np.pad(x,(n,n)),SR,nperseg=n,noverlap=n*7//8);M=np.abs(Z);bed=median_filter(M,(1,31));g=np.clip((M-k*bed)/(M+1e-9),0,1);g=.12+.88*g;_,y=istft(Z*g,SR,nperseg=n,noverlap=n*7//8);return y[n:n+len(x)]
+def trim(x): e=np.sqrt(lp(x*x,60).clip(0));i=np.where(e>e.max()*.12)[0];return x[max(0,i[0]-200):i[-1]+400]
+RY=[trim(hp(rd(f),500)) for f in sorted(glob.glob(W+'default_snow*.wav'))];KE=[trim(hp(rd(f),500)) for f in sorted(glob.glob(W+'footstep_snow*.wav'))]
+def soften(x,p=.72): e=np.sqrt(lp(x*x,180).clip(1e-9));e=e/e.max();return x*e**(p-1)*(e>.002)          # 가장 튀는 알갱이만 조금 눌러 귀에 덜 꽂히게
+def hump(n,a,p,q=1.5): t=np.arange(n)/n;return np.where(t<a,.5-.5*np.cos(np.pi*t/a),(.5+.5*np.cos(np.pi*(t-a)/(1-a)))**q)*p
+def seg(L,i,dur,r,off=None):
+    x=pitch(L[i%len(L)],r);n=int(dur*SR);o=int((rng.uniform(.0,.35) if off is None else off)*max(0,len(x)-n));x=x[o:o+n];return np.pad(x,(0,n-len(x)))
+nz=lambda x:x/(np.abs(x).max()+1e-9)
+def step(L,i,r,d1,d2,g1,g2,lo,hi,k,L2=None):                   # 뽀(누름) 다음 득(눌린 눈이 부서짐)
+    a=nz(dehiss(seg(L,i,d1,r*.93,.05),k))*hump(int(d1*SR),.35,g1,1.3);b=nz(dehiss(seg(L2 or L,i+2,d2,r*1.08,.45),k))*hump(int(d2*SR),.16,g2,1.4)
+    n=len(a)+len(b)-int(.018*SR);y=np.zeros(n);y[:len(a)]+=a;y[n-len(b):]+=b;y=soften(y);return lp(hp(y,lo),hi)
+def add(y,t,x,g): o=int(t*SR);n=min(len(x),len(y)-o);y[o:o+n]+=g*x[:n];return y
+def out(x,rms):
+    n=int(.003*SR);m=int(.02*SR);x[:n]*=np.linspace(0,1,n);x[-m:]*=np.linspace(1,0,m)**1.5
+    e=np.sqrt(lp(x*x,25).clip(0)).max();x=x/e*rms;L=rms*3.4;return np.tanh(x/L)*L
+j=lambda s=.04:float(np.exp(rng.normal(0,s)))
+cute=lambda k,g:(note(620*k,820*k,.07,.010,.020,.10,0,0,.8)*g,note(980*k,780*k,.055,.004,.012,.12,0,0,.7)*g)
 if __name__=='__main__':
-    g=G();old=json.load(open('soft.json'));o=rd('soft.wav')
-    for k in('skate','santa'): g[k]=[o[int(a*SR):int((a+d)*SR)] for a,d in old[k]]
+    g={}
+    def A(i):                                          # 뽀득뽀득: 눈 알갱이가 주인공, 귀여운 음은 아래에 살짝
+        r=1.28*j();y=step(KE,i,r,.100,.115,.8,1.,520,3300,1.4,RY);u,v=cute(r/1.28,.20);y=nz(y);add(y,.012,u,1);add(y,.098,v,1);return y
+    g['a']=[out(A(i),.056) for i in range(10)]
+    g['ar']=[out(nz(step(KE,i,1.40*j(),.065,.08,.65,1.,600,3500,1.4,RY)),.048) for i in range(8)]
+    g['b']=[out(nz(step(KE,i,1.18*j(),.10,.115,.8,1.,480,3400,1.1)),.058) for i in range(10)]              # 사박사박: 갓 내린 눈
+    g['br']=[out(nz(step(KE,i,1.32*j(),.065,.08,.6,1.,560,3600,1.1)),.050) for i in range(8)]
+    def Cc(i): r=1.12*j();y=step(RY,i,r,.13,.17,.8,1.,460,3000,1.7);return nz(y)                          # 뽀드득: 조금 더 꾹 눌러 밟는 느낌
+    g['c']=[out(Cc(i),.054) for i in range(10)];g['cr']=[out(nz(step(RY,i,1.26*j(),.08,.10,.7,1.,540,3200,1.7)),.047) for i in range(8)]
+    I=json.load(open('light.json'));o=rd('light.wav');cp=lambda k:[o[int(a*SR):int((a+d)*SR)] for a,d in I[k]]
+    g['d'],g['dr']=cp('b'),cp('br');g['e']=cp('d')[:4]
+    g['squeeze']=[out(nz(step(RY,i,1.5*j(),.06,.07,.8,1.,620,3600,1.4)),.050) for i in range(4)]
+    def roll():
+        y=np.zeros(int(.52*SR));t=0
+        while t<.40: d=rng.uniform(.10,.14);add(y,t,nz(dehiss(seg(RY,int(rng.integers(5)),d,rng.uniform(.95,1.1)),1.3))*hump(int(d*SR),.4,1),rng.uniform(.5,1));t+=rng.uniform(.06,.09)
+        return out(lp(hp(soften(y),380),2800),.042)
+    g['roll']=[roll() for _ in range(6)];g['skate'],g['santa']=cp('skate'),cp('santa')
     buf=[];idx={};pos=0;gap=np.zeros(int(.03*SR))
     for k,L in g.items():
         idx[k]=[]
         for x in L: idx[k].append([round(pos/SR,4),round(len(x)/SR,4)]);buf+=[x,gap];pos+=len(x)+len(gap)
-    y=np.concatenate(buf);w=wave.open('light.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((np.clip(y,-1,1)*32767).astype('<i2').tobytes());w.close();json.dump(idx,open('light.json','w'),separators=(',',':'))
-    import subprocess;subprocess.run(['ffmpeg','-y','-v','error','-i','light.wav','-b:a','160k','light.mp3'])
+    y=np.concatenate(buf);w=wave.open('snowy.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((np.clip(y,-1,1)*32767).astype('<i2').tobytes());w.close();json.dump(idx,open('snowy.json','w'),separators=(',',':'))
+    subprocess.run(['ffmpeg','-y','-v','error','-i','snowy.wav','-b:a','160k','snowy.mp3'])

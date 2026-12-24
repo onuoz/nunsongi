@@ -43,7 +43,7 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
 function bodyMat(u){const m=new THREE.MeshStandardMaterial({roughness:.85});m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float part,ao;varying float vP,vA;varying vec3 vR,vRN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvP=part;vA=ao;vR=position;vRN=normal;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-varying float vP,vA;varying vec3 vR,vRN;uniform vec3 uCoat;uniform float uFace,uSnow,uPile;uniform sampler2D uTex;${NOISE}
+varying float vP,vA;varying vec3 vR,vRN;uniform vec3 uCoat;uniform float uFace,uSnow,uPile;uniform vec3 uHit;uniform sampler2D uTex;${NOISE}
 float knit(vec2 p){float x=fract(p.x)-.5;float v=.5+.5*cos(6.2832*(p.y+abs(x)*.95));return (v*.75+.25)*(1.-pow(abs(x)*2.,3.));}
 float hgt(int k){vec3 r=vR;float far=length(vViewPosition);float fd=smoothstep(14.,5.,far);
  if(k==1){float s1,s2;if(r.y>1.06){float y=(r.y-1.02)/.125;s1=y;s2=atan(r.x,-(r.z+.045))/(6.2832/12.)+.5*mod(floor(y),2.);}else if(abs(r.x)>.26&&r.y>.74){s1=(abs(r.x)-.205)/.083;s2=.5;}else{float y=(r.y-.40)/.118;s1=y;s2=atan(r.x,r.z)/(6.2832/13.)+.5*mod(floor(y),2.);}
@@ -62,7 +62,7 @@ else if(k==4){float st=n3(vec3(vR.x*210.-vR.y*60.,vR.y*16.,vR.z*60.));c=mix(vec3
 else if(k==5){c=vR.y<.034?vec3(.12,.055,.03):vec3(.36,.15,.07)*(.85+.3*n3(vR*30.));rough=.55;}
 else if(k==6){c=vec3(.84,.76,.64);rough=.9;}
 else {c=vec3(.33,.13,.055);rough=.45;}
-float sn=0.;{float nz=n3(vR*26.)*.65+n3(vR*70.)*.35;sn=max(smoothstep(1.02-uSnow*.62,1.12-uSnow*.62,nz+.25)*step(.01,uSnow),smoothstep(.25,.6,(vRN.y-.38)*uPile*1.6+(nz-.5)*uPile)*step(.01,uPile));if(k==0)sn*=.75;}
+float sn=0.;{float nz=n3(vR*26.)*.65+n3(vR*70.)*.35;float hr=.27*sqrt(uSnow);sn=max((1.-smoothstep(hr-.05,hr+.01,distance(vR,uHit)+(nz-.5)*.2))*step(.01,uSnow)*(k==0?.4:1.),smoothstep(.25,.6,(vRN.y-.38)*uPile*1.6+(nz-.5)*uPile)*step(.01,uPile));if(k==0)sn*=.75;}
 c=mix(c,vec3(.93,.96,1.),sn);rough=mix(rough,.95,sn);
 diffuseColor.rgb=c*mix(vec3(.42,.38,.5),vec3(1.),A);`)
   .replace('#include <roughnessmap_fragment>','float roughnessFactor=rough;')
@@ -74,14 +74,14 @@ diffuseColor.rgb=c*mix(vec3(.42,.38,.5),vec3(1.),A);`)
 function furMat(u){const m=new THREE.MeshStandardMaterial({roughness:1});m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float layer,ao;uniform vec3 uWind;varying float vL,vA;varying vec3 vR;').replace('#include <begin_vertex>',`vec3 transformed=position;vL=layer;vA=ao;vR=position;
 float len=position.y>1.62?.040:position.y<.33?.021:abs(position.x)>.45&&position.y>.7?.026:.034;transformed+=(normal*layer+vec3(0.,-.42,0.)*layer*layer+uWind*layer*layer)*len;`);
-  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying float vL,vA;varying vec3 vR;uniform float uPile,uSnow;${NOISE}`)
+  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying float vL,vA;varying vec3 vR;uniform float uPile,uSnow;uniform vec3 uHit;${NOISE}`)
   .replace('#include <color_fragment>',`float cl=n3(vR*74.);float hh=n3(vR*240.)*.62+cl*.38;if(hh<vL*.66+.12)discard;
-vec3 c=mix(vec3(.50,.42,.36),vec3(1.,.93,.82),smoothstep(.0,.85,vL+.25*(cl-.5)));c=mix(c,vec3(.95,.98,1.),clamp(uPile*.6+uSnow*.5,0.,.85)*vL);diffuseColor.rgb=c*mix(vec3(.55,.5,.6),vec3(1.),vA);`)
+vec3 c=mix(vec3(.50,.42,.36),vec3(1.,.93,.82),smoothstep(.0,.85,vL+.25*(cl-.5)));c=mix(c,vec3(.95,.98,1.),clamp(uPile*.6+(1.-smoothstep(.27*sqrt(uSnow)-.05,.27*sqrt(uSnow)+.01,distance(vR,uHit)))*step(.01,uSnow)*.8,0.,.85)*vL);diffuseColor.rgb=c*mix(vec3(.55,.5,.6),vec3(1.),vA);`)
   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*(.10+.24*vL)*vec3(1.12,1.,.84);')};m.customProgramCacheKey=()=>'kidfur';return m}
 export class Kid{
   constructor(color){
     if(!geo){load();drawFace()}
-    this.u={uCoat:{value:new THREE.Color()},uFace:{value:0},uSnow:{value:0},uPile:{value:0},uTex:{value:face},uWind:{value:new THREE.Vector3()}};
+    this.u={uCoat:{value:new THREE.Color()},uFace:{value:0},uSnow:{value:0},uHit:{value:new THREE.Vector3(0,1,.3)},uPile:{value:0},uTex:{value:face},uWind:{value:new THREE.Vector3()}};
     this.group=new THREE.Group();const b=this.bones=BONES.map(()=>new THREE.Bone());BONES.forEach(([x,y,z,p],i)=>{if(p<0){b[i].position.set(x,y,z);this.group.add(b[i])}else{const q=BONES[p];b[i].position.set(x-q[0],y-q[1],z-q[2]);b[p].add(b[i])}});
     this.rest=b.map(q=>q.position.clone());
     this.group.updateMatrixWorld(true);const sk=new THREE.Skeleton(b);
