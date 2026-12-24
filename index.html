@@ -89,7 +89,7 @@ claude-share{--claude-color:#f5f8ff;--claude-background:rgba(20,30,70,.58);--cla
 .touch .act kbd{display:none}.touch #aT{width:88px;height:88px;background:var(--red)}
 .touch #aM{align-self:center}
 .touch #ring{bottom:210px}.touch #deco{bottom:204px;max-width:calc(100vw - 20px)}
-@media(max-width:460px){#deco{font-size:14px;gap:4px}#deco button{padding:0 10px}.pill{padding:0 12px;font-size:14px}#tname{display:none}}
+@media(max-width:460px){#deco{font-size:14px;gap:4px}#deco button{padding:0 10px}.pill{padding:0 13px;font-size:14px}#tname{display:none}#top{gap:6px;left:12px;right:12px}.ic{width:42px;height:42px}#sc{position:absolute;left:0;top:50px;height:34px}#toast{top:112px}}
 </style>
 <svg id="splat" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
 <div id="hud" hidden>
@@ -502,7 +502,7 @@ class Actor{
     X(11,-(.03+.05*idle*idle+(.10+.16*abs(C))*w+.30*gl*min(1,sp/5)),0,S*.10*w-this.lean*.5);X(12,.16*sin(this.ph*2+1)*w-.12*gl+.03*idle,0,.16*S*w+.05*idle-this.lean*.6);
     let sy=1+.012*idle*(1-m)-.028*max(0,abs(S)-.8)/.2*w;
     if(this.roll){X(1,.34,0,C*.05*w);X(2,-.22,0,0);X(3,-1.32+S*.10,0,-1.42);X(5,-1.32-S*.10,0,1.42);X(4,0,-.12,0);X(6,0,.12,0)}
-    if(this.wv>0){X(5,0,0,-.72+sin(t*13)*.30);X(6,0,0,-.35);b[2].rotation.z+=.13;sy*=1+.02*sin(t*13)}
+    if(this.wv>0){X(5,0,0,-.62+sin(t*13)*.30);X(6,0,0,-.35);b[2].rotation.z+=.13;sy*=1+.02*sin(t*13)}
     if(this.th>0){const q=1-this.th/.42;if(q<.42){const e=sst(0,.42,q);X(5,lerp(0,-2.75,e),0,1.05);b[1].rotation.y=-.45*e;b[1].rotation.x-=.16*e}else{const e=sst(.42,.68,q),f=sst(.72,1,q);X(5,lerp(lerp(-2.75,-.55,e),0,f),0,lerp(1.05,1.13,f));X(6,0,.1,0);b[1].rotation.y=lerp(-.45,.42,e)*(1-f);b[1].rotation.x+=.26*e*(1-f)}}
     if(this.jump){const u=clamp(this.vy/5,-1,1);if(this.spin){X(3,-.9,0,-1.5);X(5,-.9,0,1.5);X(4,0,-1.5,0);X(6,0,1.5,0);X(7,-.15,0,-.05);X(9,-.1,0,.05)}else{X(3,-.25,0,-.25-.4*(1-abs(u)));X(5,-.25,0,.25+.4*(1-abs(u)));X(7,-.5,0,.08);X(9,.15,0,-.08);X(8,.7,0,0);X(10,.5,0,0)}sy*=1+.06*u}
     if(this.fall>0){const T=1.25-fallT,e=T<.24?sst(0,.24,T):this.fall<.4?sst(0,.4,this.fall):1,kk=sin(t*17)*.22*e;X(0,-1.42*e,0,0);b[0].position.y=lerp(b[0].position.y,.235,e);b[0].position.z=-.12*e;X(1,.12*e,0,0);X(2,.28*e,0,0);X(3,-.3,0,-lerp(1.1,-.15,e));X(5,-.3,0,lerp(1.1,-.15,e));X(7,-.55*e+kk,0,.16*e);X(9,-.55*e-kk,0,-.16*e);X(8,.5*e,0,0);X(10,.5*e,0,0)}
@@ -678,7 +678,7 @@ if(touch){const j=$('joy'),k=j.firstElementChild;j.hidden=false;let id=null;cons
 
 /* ───────── 화면 요소 ───────── */
 function toast(t,ms=2400){const d=document.createElement('div');d.textContent=t;const b=$('toast');b.append(d);while(b.children.length>2)b.firstChild.remove();setTimeout(()=>d.remove(),ms)}
-let lh='',lt=0;function hint(t){const n=performance.now();if(t===lh&&n-lt<2500)return;lh=t;lt=n;toast(t,3200)}
+let lh='',lt=0,back=0;function hint(t){const n=performance.now();if(t===lh&&n-lt<2500)return;lh=t;lt=n;toast(t,3200)}
 const showScore=()=>$('sc').textContent=`맞힘 ${score.hit} / 맞음 ${score.got}`;
 function splat(){let h='';for(let i=0;i<9;i++){const a=Math.random()*TAU,r=rnd(18,52),x=50+cos(a)*r,y=50+sin(a)*r,s=rnd(4,11),k=innerWidth/innerHeight;h+=`<g fill="#f3f7ff"><ellipse cx="${x}" cy="${y}" rx="${s/sqrt(k)}" ry="${s*sqrt(k)}"/>`;for(let j=0;j<6;j++){const b=Math.random()*TAU,q=s*rnd(.9,1.6),w=s*rnd(.12,.4);h+=`<ellipse cx="${x+cos(b)*q/sqrt(k)}" cy="${y+sin(b)*q*sqrt(k)}" rx="${w/sqrt(k)}" ry="${w*sqrt(k)}"/>`}h+='</g>'}const s=$('splat');s.innerHTML=h;s.style.transition='none';s.style.opacity=.94;s.getBoundingClientRect();s.style.transition='opacity 1.5s .35s';s.style.opacity=0}
 function help(v){$('help').hidden=!v;$('hb').setAttribute('aria-expanded',v)}
@@ -690,7 +690,7 @@ const save=()=>store.set({v:2,n:cfg.n,c:cfg.c,sm:mySM,snd:snd.on?1:0,mus:snd.mus
 $('nick').value=cfg.n;$('nick').oninput=e=>{cfg.n=e.target.value.trim().slice(0,10)||cfg.n};$('dice').onclick=()=>$('nick').value=cfg.n=newName();
 const look=()=>{me.dress(cfg.n,cfg.c);[...$('sw').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===cfg.c))};
 $('sw').innerHTML=COL.map((c,i)=>`<button type="button" aria-label="${CNAME[i]}"><i style="background:${c}"></i></button>`).join('');[...$('sw').children].forEach((b,i)=>b.onclick=()=>{cfg.c=i;look();me.joy=1.1});look();
-function begin(){if(started)return;started=true;look();me.tag.visible=false;document.activeElement?.blur?.();$('start').classList.add('out');setTimeout(()=>$('start').hidden=true,520);$('hud').hidden=false;save();net.dirty=1;if(net.pub)net.enter();fly.next=min(fly.next,16);setTimeout(()=>hint(touch?'왼쪽 동그라미로 걸어 보세요. 끝까지 밀면 뛰어요':'WASD로 걷고 Shift로 뛰어요'),900);if(!touch)setTimeout(()=>hint('마우스로 바닥을 꾹 누르고 있어도 걸어가요'),5200)}
+function begin(){if(started)return;started=true;if(!back){const a=Math.random()*TAU;me.x=me.lx=sin(a)*rnd(.4,1.6);me.z=me.lz=18.6+cos(a)*rnd(.3,1.3)}look();me.tag.visible=false;document.activeElement?.blur?.();$('start').classList.add('out');setTimeout(()=>$('start').hidden=true,520);$('hud').hidden=false;save();net.dirty=1;if(net.pub)net.enter();fly.next=min(fly.next,16);setTimeout(()=>hint(touch?'왼쪽 동그라미로 걸어 보세요. 끝까지 밀면 뛰어요':'WASD로 걷고 Shift로 뛰어요'),900);if(!touch)setTimeout(()=>hint('마우스로 바닥을 꾹 누르고 있어도 걸어가요'),5200)}
 $('f').onsubmit=e=>{e.preventDefault();snd.init();begin()};
 
 /* ───────── 같이 들어온 사람들과 연결 ─────────
@@ -754,6 +754,8 @@ function moveMe(dt){
     if(goal){const d=hypot(goal.x-me.x,goal.z-me.z);goalT-=dt;if(d<.2||goalT<0)goal=null;else{a=atan2(goal.x-me.x,goal.z-me.z);L=min(1,d*1.5+.3);run=run||goal.run}}}
   if(me.fall>0)a=null;const ice=onIce(me.x,me.z),sp=me.roll?(run?3.1:2.5):ice?(run?7.4:5.4):run?4.9:2.6,k=1-exp(-(ice?1.35:10)*dt);me.push=a!=null&&ice?1:0;
   if(a!=null){me.ry+=angd(me.ry,a)*(1-exp(-(me.roll?6:ice?6.5:11)*dt));const h=me.roll||ice?me.ry:a;me.vx+=(sin(h)*sp*L-me.vx)*k;me.vz+=(cos(h)*sp*L-me.vz)*k}else{const f=1-exp(-(ice?.42:11)*dt);me.vx-=me.vx*f;me.vz-=me.vz*f;if(hypot(me.vx,me.vz)<.03)me.vx=me.vz=0}
+  // 사람끼리 겹치지 않게 살짝 비켜선다
+  for(const q of actors.values())if(q!==me&&!q.hide){const dx=me.x-q.x,dz=me.z-q.z,d=hypot(dx,dz);if(d<.72){const h=d>.02?atan2(dx,dz):Math.random()*TAU,f=min(.72-d,dt*(q.rem?2.4:1.2));me.x+=sin(h)*f;me.z+=cos(h)*f}}
   const ox=me.x,oz=me.z;me.x+=me.vx*dt;me.z+=me.vz*dt;if(push(me,.36)){const rx=(me.x-ox)/dt,rz=(me.z-oz)/dt;if(ice){me.vx=lerp(me.vx,rx,.7);me.vz=lerp(me.vz,rz,.7)}if(goal&&!drag?.hold&&hypot(me.x-ox,me.z-oz)<.008)goal=null}
   if(me.roll){const s=STG[wip?wip.st:0],d=hypot(me.x-ox,me.z-oz);if(!onIce(me.x,me.z))me.roll=min(s.hi,me.roll+d*s.r*1.15);const w=(me.roll-.16)/(s.hi-.16);$('rb').style.width=w*100+'%';$('rt').textContent=s.n+(me.roll>=s.hi?' 딱 좋아요':me.roll>=s.lo?' 이만하면 됐어요':' 굴리는 중');$('ring').classList.toggle('ok',me.roll>=s.lo);if(me.roll>=s.hi&&!told){told=1;snd.ding();hint(touch?'눈사람 버튼을 눌러 놓아 주세요':(wip?'E를 눌러 올려 주세요':'E를 눌러 내려놓아 주세요'))}}
   me.air(dt);me.y=floorY(me.x,me.z);if(keys.has('Space')&&me.cool<=0&&!me.roll)throwAt(target());
@@ -806,7 +808,7 @@ const paint=()=>level?renderer.render(scene,camera):comp.render();
 let last=0,acc=0,fr=0;
 function loop(n){if(window.__hold)return;requestAnimationFrame(loop);const raw=(n-last)/1000;last=n;const dt=clamp(raw,.001,.05);tick(dt);paint();
   if(raw<.5){acc+=raw;if(++fr>=100){if(acc/fr>.027&&level<3){level++;if(level===3){renderer.shadowMap.enabled=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}size()}acc=fr=0}}}
-const boot=d=>{if(d?.on){me.x=num(d.x,-EDGE,EDGE);me.z=num(d.z,-EDGE,EDGE,18);score={hit:num(d.hit,0,1e6),got:num(d.got,0,1e6)};showScore();begin()}};
+const boot=d=>{if(d?.on){back=1;me.x=num(d.x,-EDGE,EDGE);me.z=num(d.z,-EDGE,EDGE,18);score={hit:num(d.hit,0,1e6),got:num(d.got,0,1e6)};showScore();begin()}};
 try{window.claude?.hot?.snapshot?.(()=>({on:started,x:me.x,z:me.z,hit:score.hit,got:score.got}));window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data)}catch{}
 $('go').disabled=false;$('go').textContent='마을로 들어가기';window.__ok=1;
 if(window.__TEST)window.__t={tick,paint,me,cam,actors,men,bots,net,score,cp,ct,keys,snowman,throwAt,target,begin,wave,balls,THREE,renderer,scene,camera,get wip(){return wip},fly,snd,Actor,onPeers,set level(v){level=v;size()},force(p,t){cp.set(...p);camera.position.copy(cp);camera.lookAt(...t);sky.position.copy(camera.position)}};
