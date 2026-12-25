@@ -68,7 +68,7 @@ claude-share{--claude-color:#f5f8ff;--claude-background:rgba(20,30,70,.58);--cla
 #acts{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:8px}
 .act{height:52px;padding:0 16px 0 13px;border-radius:26px;background:var(--glass);display:flex;align-items:center;gap:9px;font-weight:600;font-size:15px;white-space:nowrap}
 .act kbd{font:500 13px "IBM Plex Sans KR",sans-serif;opacity:.72}
-.act.on{background:var(--red)}
+.act.on{background:var(--red)}.touch #aR{display:none}@media(max-width:840px){.act kbd{display:none}}
 #ring{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);width:220px;text-align:center;font-weight:600;font-size:15px;text-shadow:0 1px 8px rgba(10,16,50,.7)}
 #ring i{display:block;height:9px;border-radius:5px;background:rgba(20,30,70,.5);overflow:hidden;margin-top:6px}
 #ring u{display:block;height:100%;width:0;background:var(--snow);border-radius:5px}
@@ -87,7 +87,7 @@ claude-share{--claude-color:#f5f8ff;--claude-background:rgba(20,30,70,.58);--cla
 #joy i{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:rgba(245,248,255,.85)}
 #splat{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;filter:drop-shadow(0 4px 6px rgba(40,60,120,.35))}
 #err{position:fixed;inset:auto 16px 16px;background:var(--snow);color:var(--ink);border-radius:16px;padding:14px 18px}
-@media(max-width:620px){#acts{gap:6px}.act{padding:0 13px 0 10px;gap:6px;font-size:14px}.act kbd{display:none}}@media(max-width:440px){.act{padding:0 11px;font-size:14px}.act svg{display:none}}.touch .act svg{display:block}
+@media(max-width:620px){#acts{gap:6px}.act{padding:0 13px 0 10px;gap:6px;font-size:14px}.act kbd{display:none}}@media(max-width:600px){.act{padding:0 11px;font-size:14px}.act svg{display:none}}.touch .act svg{display:block}
 #view{position:absolute;right:16px;bottom:22px;display:flex;background:var(--glass);border-radius:26px;pointer-events:auto;touch-action:none}#view button{height:52px;min-width:48px;padding:0 13px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:600;font-size:15px;white-space:nowrap}#view button:hover{background:rgba(20,30,70,.55)}#view kbd{font:500 13px "IBM Plex Sans KR",sans-serif;opacity:.72}
 #help{z-index:3}@media(max-width:1340px){#view{bottom:auto;top:68px}#view button{height:44px}}@media(max-width:980px){#toast{top:124px}}@media(max-width:760px){#tname{display:none}}@media(max-width:560px){#sc,#rg{position:absolute;top:50px;height:34px;padding:0 12px;font-size:14px}#sc{left:0}#rg{left:140px}body:not(.touch) #view{top:106px}#toast{top:160px}.touch #toast{top:124px}}
 #rg{font-weight:600}#rg svg{margin:0 -2px}#rg.join{background:var(--red);animation:rj 1s infinite alternate}@keyframes rj{to{box-shadow:0 0 0 7px rgba(214,56,62,.28)}}
@@ -127,6 +127,7 @@ claude-share{--claude-color:#f5f8ff;--claude-background:rgba(20,30,70,.58);--cla
   <div id="acts">
     <button class="act" id="aW"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V6.500a1.500 1.500 0 0 1 3 0V11m0-6a1.500 1.500 0 0 1 3 0v6m0-4.500a1.500 1.500 0 0 1 3 0V14c0 4-2.300 6.500-5.500 6.500-2.700 0-4-1.200-5.300-3.500l-2-3.600a1.500 1.500 0 0 1 2.600-1.500z"/></svg>인사<kbd>F</kbd></button>
     <button class="act" id="aS"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="7.500" r="4"/><circle cx="12" cy="16" r="5.200"/><path d="M12 7.600h2.500M10.500 6.400v.1M12 14.500v.1M12 17.500v.1"/></svg><span id="sl">눈사람</span><kbd>E</kbd></button>
+    <button class="act" id="aR" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="m5.500 6 6 6-6 6M12.500 6l6 6-6 6"/></svg>뛰기<kbd>Shift</kbd></button>
     <button class="act" id="aM"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5m-5 5 5-5 5 5M6 20h12"/></svg>점프<kbd>C</kbd></button>
     <button class="act" id="aZ"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M6 20h12"/></svg>숙이기<kbd>Z</kbd></button>
     <button class="act" id="aT"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="15.500" cy="9" r="5" fill="currentColor"/><path d="M3 13.500 8 12M4 18.500l6.500-3M10 21l4-3.500"/></svg>던지기<kbd>Space</kbd></button>
@@ -206,7 +207,7 @@ const rinkD=(x,z)=>hypot((x-RINK.x)/RINK.a,(z-RINK.z)/RINK.b),onIce=(x,z)=>rinkD
 function ground(x,z){
   const r=hypot(x,z);let h=(.34*sin(x*.14+.6)*cos(z*.12)+.15*sin(x*.33+z*.21))*sst(9,17,r)*(1-.6*sst(33,35.5,r)*(1-sst(38.5,41,r)));
   if(r>41)h+=pow15((r-41)/9)*1.55*(1+.35*sin(atan2(x,z)*7+1)+.2*sin(atan2(x,z)*13));
-  const d=rinkD(x,z);if(d<1.35)h=lerp(-.32,h,sst(1,1.35,d));
+  const d=rinkD(x,z);if(d<1.35)h=d<1?-.32:lerp(ICEY-.01,h,sst(1.03,1.35,d));
   return h}
 const pow15=v=>min(v,6)**1.35;
 const floorY=(x,z)=>onIce(x,z)?ICEY:ground(x,z);
@@ -234,8 +235,8 @@ snowy.onBeforeCompile=s=>{
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 wN,wP;').replace('#include <color_fragment>','#include <color_fragment>\nfloat sn=smoothstep(.52,.78,normalize(wN).y+.1*sin(wP.x*4.1+wP.z*2.7)*sin(wP.z*5.3));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.91,1.),sn);')};
 const glow=new THREE.MeshBasicMaterial({vertexColors:true});
 // 고정된 시점과 캐릭터 사이를 집이나 나무가 가리면, 카메라를 당기는 대신 앞을 가리는 것들이 스르르 걷힌다
-const seeU={value:new THREE.Vector2(-1,0)},seeMats=[],SEEV='#ifdef SEE\nvarying vec3 vSee;\n#endif\n',SEEF=`#ifdef SEE
-uniform vec2 uSee;varying vec3 vSee;float seeA(vec3 p){return max(1.-uSee.y,smoothstep(.93,.98,p.z/uSee.x));}
+const seeU={value:new THREE.Vector4(0,0,-1,0)},seeMats=[],SEEV='#ifdef SEE\nvarying vec3 vSee;\n#endif\n',SEEF=`#ifdef SEE
+uniform vec4 uSee;varying vec3 vSee;float seeA(vec3 p){float n=p.z-uSee.z;return max(1.-uSee.w,min(1.-smoothstep(.15,.55,n),max(smoothstep(.88,1.15,length((p.xy*uSee.z/p.z-uSee.xy)*vec2(1.5,1.))),step(n,-.04))));}
 #endif
 `,SEEX=`#ifdef SEE
 if(seeA(vSee)<fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;
@@ -566,10 +567,10 @@ function label(t){const k=document.createElement('canvas');k.width=320;k.height=
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(k),transparent:true,depthWrite:false,fog:false}));s.material.map.colorSpace=THREE.SRGBColorSpace;s.scale.set(1.7,.38,1);s.renderOrder=5;return s}
 const actors=new Map(),SZ=.94,camF=new THREE.Vector3();
 // 카메라 바로 앞을 지나가는 사람이 화면을 크게 가리지 않게, 아주 가까우면 스르르 사라진다
-const nearU={value:0},nearFade=o=>{const m=o.material;if(!m?.isMeshStandardMaterial||m.nf)return;m.nf=1;const f=m.onBeforeCompile,key=m.customProgramCacheKey();m.customProgramCacheKey=()=>key+'near';m.onBeforeCompile=(s,r)=>{f.call(m,s,r);s.uniforms.uNear=nearU;s.fragmentShader='uniform float uNear;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(uNear>0.&&smoothstep(uNear*.68,uNear,vViewPosition.z)<fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;')}};
+const nearU={value:0},nearFade=(o,fr)=>{const m=o.material;if(!m?.isMeshStandardMaterial||m.nf)return;m.nf=1;const f=m.onBeforeCompile,key=m.customProgramCacheKey();m.customProgramCacheKey=()=>key+'near';m.onBeforeCompile=(s,r)=>{f.call(m,s,r);s.uniforms.uNear=nearU;s.uniforms.uFr=fr;s.fragmentShader='uniform float uNear,uFr;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(min(uNear>0.?smoothstep(uNear*.68,uNear,vViewPosition.z):1.,uFr)<fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;')}};
 class Actor{
   constructor(id,name,c,x,z,ry=0){Object.assign(this,{id,x,z,y:floorY(x,z),ry,vx:0,vz:0,vy:0,jump:0,spin:0,fall:0,inv:0,hitN:0,hitBy:'',th:0,wv:0,waveN:0,jumpN:0,roll:0,ph:.12,sp:0,lx:x,lz:z,lr:ry,cool:0,still:0,pile:0,snow:0,joy:0,duck:0,dk:0,up:0,sk:0,sph:0,lean:0,hr:0,ck:0,bl:rnd(1,4),sd:Math.random()*9});
-    this.k=new Kid(COL[c]);this.g=this.k.group;this.g.traverse(nearFade);this.g.scale.setScalar(SZ);scene.add(this.g);this.dress(name,c);actors.set(id,this)}
+    this.k=new Kid(COL[c]);this.g=this.k.group;this.fr={value:1};this.g.traverse(o=>nearFade(o,this.fr));this.g.scale.setScalar(SZ);scene.add(this.g);this.dress(name,c);actors.set(id,this)}
   dress(name,c){if(this.c!==c){this.c=c;this.k.color(COL[c])}if(this.name!==name){this.name=name;if(this.tag){this.g.remove(this.tag);this.tag.material.map.dispose()}this.tag=label(name);this.tag.position.y=2.12;this.tag.visible=false;this.g.add(this.tag)}}
   drop(){scene.remove(this.g);this.k.dispose();actors.delete(this.id);if(this.rb)scene.remove(this.rb)}
   hop(){if(this.jump||this.fall>0||this.roll)return;this.vy=onIce(this.x,this.z)?5.4:4.7;this.jump=.01;this.jumpN++;if(onIce(this.x,this.z)&&this.sp>1.2)this.spin=1}
@@ -593,6 +594,7 @@ class Actor{
     this.still=sp<.1&&!this.fall?this.still+dt:0;if(this.still>5)this.pile=min(1,this.pile+dt*.035);else if(sp>.6&&this.pile>0){if(this.pile>.25&&Math.random()<dt*14)puff(this.x+rnd(-.2,.2),this.y+1.4,this.z+rnd(-.2,.2),2,.5);this.pile=max(0,this.pile-dt*.5)}if(this.snow>0){this.snow=max(0,this.snow-dt*.26);if(!this.fall&&Math.random()<dt*5)puff(this.x+this.hp[0]*.6,this.y+this.hp[1],this.z+this.hp[2]*.6,1,.3)}
     if(this.joy>0)this.joy-=dt;this.bl-=dt;if(this.bl<-.13)this.bl=rnd(1.8,5);
     if(this.wv>0)this.wv-=dt;if(this.th>0)this.th-=dt;this.dk+=((this.duck&&!(this.th>0)&&!this.fall&&!this.jump&&!this.roll?1:0)-this.dk)*(1-exp(-18*dt));if(this.dk<.004)this.dk=0;const fallT=this.fall;if(this.fall>0){this.fall-=dt;if(this.fall<=0)this.fall=0}
+    if(this.id!=='me'){const c=cos(cam.yaw),s=sin(cam.yaw),X=this.x-me.x,Z=this.z-me.z,f=X*s+Z*c,D=cos(cam.pp||0)*(cam.cd||8),H=camera.position.y,on=started&&f>.3&&f<D-.5&&abs(X*c-Z*s)<.28+.24*(1-f/D)&&H-(H-this.y-tall(this)-.1)*D/(D-f)>me.y+.7;this.fr.value+=((on?.3:1)-this.fr.value)*(1-exp(-9*dt))}
     this.g.visible=vis;if(this.rollBall(d),!vis)return;
     if(this.id!=='me')this.tag.visible=cd>max(3.2,nearU.value+.6)&&cd<34&&this.dk<.5;k.detail(cd+(level>1?6:0));
     k.u.uFace.value=this.fall>0?3:this.wv>0||this.joy>0?2:this.bl<0?1:0;k.u.uSnow.value=this.snow;if(this.hp)k.u.uHit.value.set(...this.hp);k.u.uPile.value=this.pile;k.u.uWind.value.set(sin(t*1.1+this.sd)*.16-this.lean,0,-.55*min(1,sp/5)+sin(t*.8+this.sd)*.08);
@@ -629,10 +631,13 @@ class Actor{
     if(this.fall>0){const T=1.25-fallT,e=T<.24?sst(0,.24,T):this.fall<.4?sst(0,.4,this.fall):1,kk=sin(t*17)*e;X(0,-1.42*e,0,0);b[0].position.set(0,lerp(R[0].y,.235,e),-.12*e);X(1,.12*e,0,0);X(2,.28*e,0,0);X(3,-.3,0,-lerp(1.1,-.15,e));X(5,-.3,0,lerp(1.1,-.15,e));k.foot(0,.11+.06*e,(.16+.10*kk)*e,.40*e,-1.25*e,.25*e);k.foot(1,-.11-.06*e,(.16-.10*kk)*e,.40*e,-1.25*e,-.25*e)}
     k.legs();
     this.g.position.set(this.x,this.y+this.jump-.008*w-.040*(1-sk)*sst(7.8,9,hypot(this.x,this.z)),this.z);this.g.rotation.y=this.ry+(this.spin?(1-clamp((this.vy+5.4)/10.8,0,1))*TAU*2:0);this.g.scale.set(SZ*(2-sy),SZ*sy,SZ*(2-sy))}
-  rollBall(d){if(this.roll){if(!this.rb){this.rb=new THREE.Mesh(ball(1,24,18),snowMat);this.rb.castShadow=true;scene.add(this.rb);this.rq=new THREE.Quaternion()}const o=this.roll+.40,x=this.x+sin(this.ry)*o,z=this.z+cos(this.ry)*o;this.rb.visible=true;this.rb.position.set(x,floorY(x,z)+this.roll*.92,z);this.rb.scale.setScalar(this.roll);
+  rollBall(d){if(this.roll){if(!this.rb){this.rb=new THREE.Mesh(ball(1,24,18),rollMat);this.rb.castShadow=true;scene.add(this.rb);this.rq=new THREE.Quaternion()}const o=this.roll+.40,x=this.x+sin(this.ry)*o,z=this.z+cos(this.ry)*o;this.rb.visible=true;this.rb.position.set(x,floorY(x,z)+this.roll*.92,z);this.rb.scale.setScalar(this.roll);
       if(d>.001){this.rq.premultiply(q2.setFromAxisAngle(v1.set(cos(this.ry),0,-sin(this.ry)),d/this.roll));this.rb.quaternion.copy(this.rq);this.rd=(this.rd||0)+d;this.rs=(this.rs||0)+d;if(this.rd>.16){this.rd=0;rollprint(x,z,this.ry,this.roll*.8)}if(this.rs>.62){this.rs=0;snd.roll(this)}}}else if(this.rb)this.rb.visible=false}
 }
 const snowMat=(()=>{const k=document.createElement('canvas');k.width=k.height=128;const g=k.getContext('2d');g.fillStyle='#eef3ff';g.fillRect(0,0,128,128);for(let i=0;i<90;i++){g.fillStyle=R()<.5?'rgba(196,211,246,.45)':'rgba(255,255,255,.8)';g.beginPath();g.arc(rr(0,128),rr(0,128),rr(2,9),0,TAU);g.fill()}const t=new THREE.CanvasTexture(k);t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshStandardMaterial({map:t,roughness:.95})})();
+
+const rollMat=snowMat.clone();rollMat.onBeforeCompile=s=>{s.uniforms.uSee=seeU;s.fragmentShader='uniform vec4 uSee;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+{float t=-vViewPosition.z/uSee.z;if(t<.985&&max(.24,smoothstep(.75,1.15,length((-vViewPosition.xy/t-uSee.xy)*vec2(1.35,1.))))<fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;}`)};
 
 /* ───────── 충돌 ───────── */
 function push(p,rad){let hit=0;
@@ -827,7 +832,7 @@ const edit=(k,n)=>()=>{if(!editing)return;editing[k]=(editing[k]+1)%n;setMan('me
 $('dH').onclick=edit('h',4);$('dF').onclick=edit('f',3);$('dS').onclick=edit('c',6);$('dD').onclick=()=>{closeDeco();toast('눈사람이 마을에 남았어요')};
 {const b=$('aT'),end=e=>{if(btn&&e.pointerId===btn.id){const p=aimNow();btn=null;if(e.type==='pointerup')throwTo(p)}};b.onpointerdown=e=>{if(!started)return;b.setPointerCapture(e.pointerId);btn={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0}};b.onpointermove=e=>{if(btn&&e.pointerId===btn.id){btn.dx=e.clientX-btn.x;btn.dy=e.clientY-btn.y}};b.onpointerup=b.onpointercancel=end;b.onclick=e=>{if(!e.detail)throwTo(ahead(me.ry,9))};
   const z=$('aZ'),off=()=>{cam.duck=0};z.onpointerdown=e=>{z.setPointerCapture(e.pointerId);cam.duck=1};z.onpointerup=z.onpointercancel=z.onlostpointercapture=off}
-$('aS').onclick=snowman;$('aM').onclick=jump;$('aW').onclick=wave;
+$('aS').onclick=snowman;$('aM').onclick=jump;$('aR').onclick=()=>{cam.run=!cam.run;hint(cam.run?'이제 계속 뛰어요. 한 번 더 누르면 다시 걸어요':'다시 걸어요')};$('aW').onclick=wave;
 document.querySelectorAll('.act').forEach(b=>b.addEventListener('pointerup',()=>setTimeout(()=>b.blur())));
 if(touch){const j=$('joy'),k=j.firstElementChild;j.hidden=false;let id=null;const mv=e=>{if(e.pointerId!==id)return;const r=j.getBoundingClientRect();let x=e.clientX-r.x-r.width/2,y=e.clientY-r.y-r.height/2;const d=hypot(x,y),m=42;if(d>m){x*=m/d;y*=m/d}k.style.transform=`translate(${x}px,${y}px)`;joy.x=x/m;joy.y=-y/m;goal=null};
   j.onpointerdown=e=>{id=e.pointerId;j.setPointerCapture(id);mv(e)};j.onpointermove=mv;j.onpointerup=j.onpointercancel=()=>{id=null;joy.x=joy.y=0;k.style.transform=''}}
@@ -840,7 +845,7 @@ const showScore=()=>$('sc').textContent=`맞힘 ${score.hit} / 맞음 ${score.go
 function splat(){let h='';const k=sqrt(innerWidth/innerHeight),n=3+(Math.random()*2|0),a0=Math.random()*TAU;for(let i=0;i<n;i++){const a=a0+i/n*TAU+rnd(-.4,.4),x=50+cos(a)*rnd(38,47),y=50+sin(a)*rnd(34,44),s=rnd(1.8,3.4);h+=`<g fill="#f3f7ff"><ellipse cx="${x}" cy="${y}" rx="${s/k}" ry="${s*k}"/>`;for(let j=0;j<4;j++){const b=Math.random()*TAU,q=s*rnd(1,1.7),w=s*rnd(.14,.34);h+=`<ellipse cx="${x+cos(b)*q/k}" cy="${y+sin(b)*q*k}" rx="${w/k}" ry="${w*k}"/>`}h+='</g>'}const s=$('splat');s.innerHTML=h;s.style.transition='none';s.style.opacity=.8;s.getBoundingClientRect();s.style.transition='opacity .8s .2s';s.style.opacity=0}
 function help(v){$('help').hidden=!v;$('hb').setAttribute('aria-expanded',v)}
 $('hb').onclick=()=>help($('help').hidden);
-$('hl').innerHTML=(touch?[['걷기','왼쪽 동그라미. 끝까지 밀면 뛰어요'],['시점 돌리기','화면을 끌기'],['썰매 경주','위쪽 버튼을 누르기'],['시점 거리','시점 버튼, 두 손가락으로 벌리기'],['던지기','던질 곳을 콕 누르기'],['조준하기','던지기 버튼을 누른 채 끌고 놓기'],['숙이기','버튼을 누르고 있기'],['눈사람','굴려서 세 덩이를 차례로 쌓기']]:[['걷기','WASD 또는 방향키'],['마우스로 걷기','바닥을 꾹 누르고 있기'],['뛰기','Shift'],['시점','한 방향으로 고정돼요. 끌면 돌아가요'],['썰매 경주','위쪽 버튼, 또는 썰매장에서 E'],['시점 되돌리기','V. 한 번 더 누르면 거리가 바뀌어요'],['가까이, 멀리','휠'],['던지기','마우스로 가리키고 클릭, 또는 Space'],['조준 보기','Space를 누르고 있으면 길이 보여요'],['숙이기','Z를 누르고 있기'],['눈사람','E로 굴리고 E로 쌓기. 오래 굴리면 커져요'],['점프','C. 빙판에서는 빙글 돌아요'],['스케이트','빙판에서 저절로 신어요'],['인사','F'],['굴리기 취소','Esc']]).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+$('hl').innerHTML=(touch?[['걷기','왼쪽 동그라미. 끝까지 밀면 뛰어요'],['시점 돌리기','화면을 끌기'],['썰매 경주','위쪽 버튼을 누르기'],['시점 거리','시점 버튼, 두 손가락으로 벌리기'],['던지기','던질 곳을 콕 누르기'],['조준하기','던지기 버튼을 누른 채 끌고 놓기'],['숙이기','버튼을 누르고 있기'],['눈사람','굴려서 세 덩이를 차례로 쌓기']]:[['걷기','WASD 또는 방향키'],['마우스로 걷기','바닥을 꾹 누르고 있기'],['뛰기','Shift를 누르고 있기, 또는 뛰기 버튼'],['시점','한 방향으로 고정돼요. 끌면 돌아가요'],['썰매 경주','위쪽 버튼, 또는 썰매장에서 E'],['시점 되돌리기','V. 한 번 더 누르면 거리가 바뀌어요'],['가까이, 멀리','휠'],['던지기','마우스로 가리키고 클릭, 또는 Space'],['조준 보기','Space를 누르고 있으면 길이 보여요'],['숙이기','Z를 누르고 있기'],['눈사람','E로 굴리고 E로 쌓기. 오래 굴리면 커져요'],['점프','C. 빙판에서는 빙글 돌아요'],['스케이트','빙판에서 저절로 신어요'],['인사','F'],['굴리기 취소','Esc']]).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
 const sndUI=()=>{$('sw1').toggleAttribute('hidden',!snd.on);$('sw0').toggleAttribute('hidden',snd.on);$('sw1').style.display=snd.on?'':'none';$('sw0').style.display=snd.on?'none':'';$('snd').setAttribute('aria-label',snd.on?'소리 끄기':'소리 켜기')};sndUI();$('snd').onclick=()=>{snd.init();snd.toggle();sndUI();save()};
 const musUI=()=>{$('mx').style.display=snd.mus?'none':'';$('mu').setAttribute('aria-label',snd.mus?'음악 끄기':'음악 켜기')};musUI();$('mu').onclick=()=>{snd.init();snd.toggleMus();musUI();save()};
 const fkUI=()=>document.querySelectorAll('#fk button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===snd.kind));fkUI();document.querySelectorAll('#fk button').forEach(b=>b.onclick=()=>{snd.init();snd.step(b.dataset.k);fkUI();save()});
@@ -916,10 +921,10 @@ function mouseLook(){if(locked()){document.exitPointerLock();return}const no=()=
 $('vM').onclick=()=>{mouseLook();$('vM').blur()};document.addEventListener('pointerlockchange',()=>{const l=locked();$('xh').hidden=!l;drag=null;if(l)toast('마우스를 움직이면 둘러보고 클릭하면 던져요. 나올 때는 Esc',3600)});
 
 /* ───────── 한 프레임 ───────── */
-let iced=0,walking=0;
+let iced=0,walking=0,runUI=false;
 function moveMe(dt){
   me.cool-=dt;me.inv-=dt;const K=(...a)=>a.some(k=>keys.has(k));let ix=joy.x,iy=joy.y;if(K('KeyD','ArrowRight','KeyL','Numpad6'))ix+=1;if(K('KeyA','ArrowLeft','KeyJ','Numpad4'))ix-=1;if(K('KeyW','ArrowUp','KeyI','Numpad8'))iy+=1;if(K('KeyS','ArrowDown','KeyK','Numpad2','Numpad5'))iy-=1;
-  let L=min(1,hypot(ix,iy)),a=null,run=K('ShiftLeft','ShiftRight')||hypot(joy.x,joy.y)>.88;
+  let L=min(1,hypot(ix,iy)),a=null,fast=!!(K('ShiftLeft','ShiftRight')||cam.run),run=fast||hypot(joy.x,joy.y)>.88;if(fast!==runUI){runUI=fast;$('aR').classList.toggle('on',fast);$('aR').setAttribute('aria-pressed',fast)}
   if(L>.12){// 키보드: 누른 순간의 화면 방향을 기억해 똑바로 걷는다. 카메라가 뒤로 돌아가도 길이 휘지 않는다
     const sig=ix*3+iy,stick=hypot(joy.x,joy.y)>.12;if(stick||!hot()||cam.sig!==sig||cam.f0==null){if(cam.sig!==sig)cam.st=0;cam.sig=sig;cam.f0=cam.yaw}const f=cam.f0;a=atan2(-sin(f)*iy+cos(f)*ix,-cos(f)*iy-sin(f)*ix);cam.stick=stick;goal=null}
   else{cam.f0=null;cam.sig=null;cam.stick=1;if(drag?.hold){const g=drag.hold===1&&floorAt(drag.x,drag.y);if(g)goal=g;else if(drag.hold===2)goal={x:me.x-sin(cam.yaw)*5,z:me.z-cos(cam.yaw)*5};else{const h=cam.yaw+PI-(drag.x/innerWidth-.5)*1.4;goal={x:me.x+sin(h)*8,z:me.z+cos(h)*8}}goal.run=hypot(goal.x-me.x,goal.z-me.z)>5.5;goalT=1}
@@ -958,16 +963,26 @@ function moveCam(dt){
   cam.pp=lerp(cam.pp??cam.p,cam.p+max(0,me.roll-.5)*.38,1-exp(-6*dt));cam.cd=lerp(cam.cd,cam.d,1-exp(-6*dt));
   // 보는 방향은 그대로 두고, 몸이 가는 만큼만 부드럽게 뒤따른다. 뛰거나 숙여도 위아래로 출렁이지 않는다
   const I=cam.in=min(1,(cam.in||0)+dt*.7),k=1-exp(-(I<1?4:8)*dt),c=cos(cam.pp)*cam.cd;ct.x=lerp(ct.x,me.x,k);ct.z=lerp(ct.z,me.z,k);ct.y=lerp(ct.y,me.y+1.28,1-exp(-(I<1?4:3)*dt));
-  v1.set(ct.x+sin(cam.yaw)*c,ct.y+sin(cam.pp)*cam.cd,ct.z+cos(cam.yaw)*c);v1.y=max(v1.y,ground(v1.x,v1.z)+.5);cp.lerp(v1,I<1?1-exp(-(3+40*I**4)*dt):1);me.hide=false;
+  v1.set(ct.x+sin(cam.yaw)*c,ct.y+sin(cam.pp)*cam.cd,ct.z+cos(cam.yaw)*c);v1.y=max(v1.y,ground(v1.x,v1.z)+.5);for(let q=.2,y=ct.y-.35;q<1;q+=.16)v1.y=max(v1.y,y+(ground(lerp(ct.x,v1.x,q),lerp(ct.z,v1.z,q))+.25-y)/q);cp.lerp(v1,I<1?1-exp(-(3+40*I**4)*dt):1);me.hide=false;
   camera.position.copy(cp);camera.lookAt(ct);camera.updateMatrixWorld();
-  let b=0;for(let q=.1;q<=1&&!b;q+=.06)b=hid(lerp(me.x,cp.x,q),lerp(me.y+.75,cp.y,q),lerp(me.z,cp.z,q),q>.9?1:.3);seeNow(b||big(),dt);nearU.value=min(3.9,cam.cd*.52)}
+  seeNow(hid()||big(),dt);nearU.value=min(3.9,cam.cd*.52)}
 // 가로등이나 집 모서리처럼 키 큰 것이 화면 앞쪽을 크게 가로지를 때도 걷는다
-const big=()=>{const fx=-sin(cam.yaw),fz=-cos(cam.yaw),R=cos(cam.pp)*cam.cd*.86,Y=me.y+1.9,w=Math.tan(camera.fov*PI/360)*camera.aspect*.8;
-  for(const c of circles){if(c.cone||c.h<Y)continue;const x=c.x-cp.x,z=c.z-cp.z,D=x*fx+z*fz;if(D>-.3&&D<R&&abs(x*fz-z*fx)<D*w+c.r*(c.r>.3?2.4:1)+.25)return 1}
-  for(let D=1.2;D<R;D+=1.3)for(const l of[-.9,-.45,0,.45,.9]){const L=l*w*D;if(inBox(cp.x+fx*D+fz*L,Y,cp.z+fz*D-fx*L,.2))return 1}return 0};
-const hid=(x,y,z,p)=>{if(inBox(x,y,z,p)||hypot(x,z)<treeR(y)+p||inMan(x,y,z))return 1;for(const c of circles)if(!c.cone&&c.r>.3&&y<c.h+.8&&(x-c.x)**2+(z-c.z)**2<(c.r*2.4+p)**2)return 1;return 0};
+// 마을에 서 있는 모든 것을 작은 칸으로 나눠 적어 둔다. 캐릭터와 카메라 사이를 이 칸으로 훑으면 빠뜨리는 물건이 없다
+const VS=.35,VH=.5,VN=372,VO=-65.1,vox=new Uint32Array(VN*VN),voxY=new Float32Array(VN*VN);
+{const T=[0,1,2].map(()=>new THREE.Vector3()),[A,B,C]=T,M=new THREE.Matrix4(),put=(x,y,z)=>{const i=floor((x-VO)/VS),j=floor((z-VO)/VS);if(i<0||j<0||i>=VN||j>=VN)return;const q=i*VN+j;if(!vox[q])voxY[q]=ground(x,z);const k=floor((y-voxY[q])/VH);if(k>=0&&k<32)vox[q]|=1<<k};
+  const mine=new Set([peaks,...train,...[...men.values()].map(q=>q.m)]);scene.updateMatrixWorld();
+  for(const o of scene.children){if(!o.isMesh||mine.has(o)||!(o.material===toy||o.material===snowy||signs.some(q=>q[2]===o)))continue;const p=o.geometry.attributes.position,ix=o.geometry.index,n=ix?ix.count:p.count;
+    for(let c=o.isInstancedMesh?o.count:1;c--;){if(o.isInstancedMesh){o.getMatrixAt(c,M);if(hypot(M.elements[12],M.elements[14])>64)continue}else M.copy(o.matrixWorld);
+      for(let i=0;i<n;i+=3){for(let q=0;q<3;q++)T[q].fromBufferAttribute(p,ix?ix.getX(i+q):i+q).applyMatrix4(M);const N=Math.ceil(sqrt(max(A.distanceToSquared(B),B.distanceToSquared(C),C.distanceToSquared(A)))/.3)||1;for(let u=0;u<=N;u++)for(let v=0;v<=N-u;v++){const a=u/N,b=v/N,w=1-a-b;put(A.x*w+B.x*a+C.x*b,A.y*w+B.y*a+C.y*b,A.z*w+B.z*a+C.z*b)}}}}}
+const solid=(x,y,z)=>{const i=floor((x-VO)/VS),j=floor((z-VO)/VS);if(i<0||j<0||i>=VN||j>=VN)return 0;const q=i*VN+j,m=vox[q];return m?m>>>clamp(floor((y-voxY[q])/VH),0,31)&1:0};
+// 가로등이나 집 모서리처럼 키 큰 것이 화면 앞쪽을 크게 가로지를 때도 걷는다. 위에서 내려다볼 때는 필요 없다
+const big=()=>{if(cam.pp>.6)return 0;const fx=-sin(cam.yaw),fz=-cos(cam.yaw),R=cos(cam.pp)*cam.cd*.86,Y=me.y+1.9,w=Math.tan(camera.fov*PI/360)*camera.aspect*.8;
+  for(let D=.1;D<R;D+=VS){const W=D*w+.3;for(let L=-W;L<=W;L+=VS)if(solid(cp.x+fx*D+fz*L,Y,cp.z+fz*D-fx*L))return 1}
+  for(const c of trainC){const x=c.x-cp.x,z=c.z-cp.z,D=x*fx+z*fz;if(c.h>=Y&&D>-1.3&&D<R&&abs(x*fz-z*fx)<max(0,D)*w+1.3)return 1}return 0};
+// 머리, 가슴, 발, 양옆에서 카메라까지 이은 선이 막히는지 본다. 머리가 가리거나 두 줄 넘게 막히면 가려진 것이다
+const RAYS=[[0,1.32],[0,.8],[0,.35],[-.3,.85],[.3,.85]],hid=()=>{const c=cos(cam.yaw),s=sin(cam.yaw);let n=0;for(let r=0;r<5;r++){const x=me.x+RAYS[r][0]*c,y=me.y+me.jump+RAYS[r][1]*(1-.4*me.dk),z=me.z-RAYS[r][0]*s,X=cp.x-x,Y=cp.y-y,Z=cp.z-z,L=hypot(X,Y,Z);for(let q=.42;q<L;q+=.24){const a=x+X*q/L,b=y+Y*q/L,d=z+Z*q/L;if(solid(a,b,d)||inMan(a,b,d)||trainC.some(t=>b<t.h+.3&&(a-t.x)**2+(d-t.z)**2<1.5)){if(!r)return 1;n++;break}}}return n>1};
 let seeW=0,seeT=0,seeOn=0;const seeSet=on=>{for(const m of seeMats){if(on)m.defines.SEE=1;else delete m.defines.SEE;m.needsUpdate=true}};
-function seeNow(b,dt){seeT=b?.45:seeT-dt;seeW=clamp(seeW+(seeT>0?4:-2.6)*dt,0,1);const on=seeW>0?1:0;if(on!==seeOn){seeOn=on;seeSet(on)}seeU.value.set(on?v1.set(me.x,me.y+.75,me.z).applyMatrix4(camera.matrixWorldInverse).z:-1,sst(0,1,seeW))}
+function seeNow(b,dt){seeT=b?.45:seeT-dt;seeW=clamp(seeW+(seeT>0?4:-2.6)*dt,0,1);const on=seeW>0?1:0;if(on!==seeOn){seeOn=on;seeSet(on)}v1.set(me.x,me.y+.75,me.z).applyMatrix4(camera.matrixWorldInverse);seeU.value.set(v1.x,v1.y,v1.z,sst(0,1,seeW))}
 // 비쳐 보이는 그림 방식은 미리 만들어 두어 처음 가려질 때 멈칫하지 않게 한다
 const seeWarm=()=>{if(seeOn||race.on)return;seeSet(1);const o=renderer.getRenderTarget();renderer.setRenderTarget(level?null:rt);renderer.compile(scene,camera);renderer.setRenderTarget(o);seeSet(0)};
 function tick(dt,raw=dt){
