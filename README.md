@@ -16,9 +16,8 @@ https://onuoz.github.io/nunsongi/
 | 눈사람 | E로 굴리고 E로 쌓기 | 눈사람 버튼 |
 | 점프, 빙판에서 회전 | C | 점프 버튼 |
 | 인사 | F | 인사 버튼 |
-| 시점 | 걸으면 알아서 뒤로 따라와요. 화면 끌기, Q와 R, 두 손가락 옆으로 밀기로 돌리기 | 화면 끌기 |
-| 마우스로 둘러보기 | M을 누르면 마우스만 움직여도 돌아요. 나올 때는 Esc | |
-| 시점 거리 | V, 휠 | 시점 버튼, 두 손가락 벌리기 |
+| 시점 | 한 방향으로 고정돼요. 화면 끌기, Q와 R로 돌리고 V로 되돌리기 | 화면 끌기, 시점 버튼으로 되돌리기 |
+| 가까이, 멀리 | 휠, V | 두 손가락 벌리기, 시점 버튼 |
 | 썰매 경주 | 위쪽 버튼, 또는 썰매장 앞에서 E | 위쪽 버튼 |
 | 경주 중 | A와 D로 방향, W로 웅크려 빠르게, S로 천천히 | 왼쪽 동그라미 |
 
@@ -29,6 +28,7 @@ https://onuoz.github.io/nunsongi/
 - `santa.js` 산타 썰매와 순록
 - `race-1.js` 썰매 경주 코스, 썰매 움직임, 순위
 - `snow-7.mp3` 눈 밟는 소리와 산타 방울 소리 모음
+- `ho-1.mp3` 산타 웃음소리
 - `supabase.js` Supabase 클라이언트 2.121.0 (MIT)
 - `tools/` 캐릭터, 산타, 눈 소리를 만드는 스크립트
 
@@ -48,4 +48,5 @@ Supabase Realtime의 broadcast와 presence만 쓰고, 데이터베이스에는 �
 
 - 눈 밟는 소리는 실제 눈 녹음을 끊지 않고 이어서 작고 포근하게 다듬은 거예요. Ryding의 Footsteps in hard snow (https://freesound.org/people/Ryding/sounds/94337/, CC0)와 Kenney Impact Sounds (https://kenney.nl/assets/impact-sounds, CC0)를 썼어요.
 - 산타가 지나갈 때 나오는 썰매 방울과 첼레스타는 MuseScore General 음원(MIT)으로 연주했어요. 곡은 징글벨(1857)이에요.
+- 산타 웃음소리는 음성 모델 Kokoro 82M(Apache 2.0)의 산타 목소리로 만들었어요.
 - 스케이트 소리와 오르골은 직접 합성했어요.
