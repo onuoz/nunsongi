@@ -471,7 +471,7 @@ const glowS={value:1};lights(bulbs,R);
 const soft=(()=>{const k=document.createElement('canvas');k.width=k.height=128;const g=k.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.2,'rgba(255,255,255,.5)');r.addColorStop(.5,'rgba(255,255,255,.12)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(k)})();
 const halo=(x,y,z,s,c,o)=>{const p=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:c,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));p.position.set(x,y,z);p.scale.setScalar(s);scene.add(p);return p};
 halos.forEach(([x,y,z])=>halo(x,y,z,3,0xffb35c,.5));halo(0,15,0,10,0xffd27a,.8);const fireH=halo(FIRE[0],ground(...FIRE)+.9,FIRE[1],5.5,0xff7a2c,.6);
-const flames=[0,1,2,3].map(i=>{const m=new THREE.Mesh(cone(.3-i*.05,1.15-i*.14,8),new THREE.MeshBasicMaterial({color:new THREE.Color(...[[2.6,.7,.12],[2.8,1.1,.2],[3,1.6,.35],[3,2.3,.9]][i])}));m.position.set(FIRE[0]+sin(i*2)*.13,ground(...FIRE)+.75-i*.06,FIRE[1]+cos(i*2)*.13);scene.add(m);return m});
+const flames=[0,1,2,3].map(i=>{const m=new THREE.Mesh(cone(.3-i*.05,1.15-i*.14,8),seeThrough(new THREE.MeshBasicMaterial({color:new THREE.Color(...[[2.6,.7,.12],[2.8,1.1,.2],[3,1.6,.35],[3,2.3,.9]][i])}),'flame'));m.position.set(FIRE[0]+sin(i*2)*.13,ground(...FIRE)+.75-i*.06,FIRE[1]+cos(i*2)*.13);scene.add(m);return m});
 
 /* 굴뚝 연기, 노점 김 */
 {const N=9,n=smokes.length*N,a=new Float32Array(n*3),b=new Float32Array(n*2);smokes.forEach(([x,y,z,s],i)=>{for(let j=0;j<N;j++){a.set([x,y,z],(i*N+j)*3);b.set([j/N+i*.13,s],(i*N+j)*2)}});
@@ -565,9 +565,11 @@ const COL=['#3a62bd','#c8323a','#2f7d5b','#e0a32e','#e58aa8','#8a5cc0','#2f97a6'
 function label(t){const k=document.createElement('canvas');k.width=320;k.height=72;const g=k.getContext('2d');g.font='600 34px "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif';const w=min(308,g.measureText(t).width+36);g.fillStyle='rgba(20,30,70,.55)';g.beginPath();g.roundRect(160-w/2,8,w,56,28);g.fill();g.fillStyle='#f5f8ff';g.textAlign='center';g.textBaseline='middle';g.fillText(t,160,38,290);
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(k),transparent:true,depthWrite:false,fog:false}));s.material.map.colorSpace=THREE.SRGBColorSpace;s.scale.set(1.7,.38,1);s.renderOrder=5;return s}
 const actors=new Map(),SZ=.94,camF=new THREE.Vector3();
+// 카메라 바로 앞을 지나가는 사람이 화면을 크게 가리지 않게, 아주 가까우면 스르르 사라진다
+const nearU={value:0},nearFade=o=>{const m=o.material;if(!m?.isMeshStandardMaterial||m.nf)return;m.nf=1;const f=m.onBeforeCompile,key=m.customProgramCacheKey();m.customProgramCacheKey=()=>key+'near';m.onBeforeCompile=(s,r)=>{f.call(m,s,r);s.uniforms.uNear=nearU;s.fragmentShader='uniform float uNear;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(uNear>0.&&smoothstep(uNear*.68,uNear,vViewPosition.z)<fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;')}};
 class Actor{
   constructor(id,name,c,x,z,ry=0){Object.assign(this,{id,x,z,y:floorY(x,z),ry,vx:0,vz:0,vy:0,jump:0,spin:0,fall:0,inv:0,hitN:0,hitBy:'',th:0,wv:0,waveN:0,jumpN:0,roll:0,ph:.12,sp:0,lx:x,lz:z,lr:ry,cool:0,still:0,pile:0,snow:0,joy:0,duck:0,dk:0,up:0,sk:0,sph:0,lean:0,hr:0,ck:0,bl:rnd(1,4),sd:Math.random()*9});
-    this.k=new Kid(COL[c]);this.g=this.k.group;this.g.scale.setScalar(SZ);scene.add(this.g);this.dress(name,c);actors.set(id,this)}
+    this.k=new Kid(COL[c]);this.g=this.k.group;this.g.traverse(nearFade);this.g.scale.setScalar(SZ);scene.add(this.g);this.dress(name,c);actors.set(id,this)}
   dress(name,c){if(this.c!==c){this.c=c;this.k.color(COL[c])}if(this.name!==name){this.name=name;if(this.tag){this.g.remove(this.tag);this.tag.material.map.dispose()}this.tag=label(name);this.tag.position.y=2.12;this.tag.visible=false;this.g.add(this.tag)}}
   drop(){scene.remove(this.g);this.k.dispose();actors.delete(this.id);if(this.rb)scene.remove(this.rb)}
   hop(){if(this.jump||this.fall>0||this.roll)return;this.vy=onIce(this.x,this.z)?5.4:4.7;this.jump=.01;this.jumpN++;if(onIce(this.x,this.z)&&this.sp>1.2)this.spin=1}
@@ -592,7 +594,7 @@ class Actor{
     if(this.joy>0)this.joy-=dt;this.bl-=dt;if(this.bl<-.13)this.bl=rnd(1.8,5);
     if(this.wv>0)this.wv-=dt;if(this.th>0)this.th-=dt;this.dk+=((this.duck&&!(this.th>0)&&!this.fall&&!this.jump&&!this.roll?1:0)-this.dk)*(1-exp(-18*dt));if(this.dk<.004)this.dk=0;const fallT=this.fall;if(this.fall>0){this.fall-=dt;if(this.fall<=0)this.fall=0}
     this.g.visible=vis;if(this.rollBall(d),!vis)return;
-    if(this.id!=='me')this.tag.visible=cd>3.2&&cd<34&&this.dk<.5;k.detail(cd+(level>1?6:0));
+    if(this.id!=='me')this.tag.visible=cd>max(3.2,nearU.value+.6)&&cd<34&&this.dk<.5;k.detail(cd+(level>1?6:0));
     k.u.uFace.value=this.fall>0?3:this.wv>0||this.joy>0?2:this.bl<0?1:0;k.u.uSnow.value=this.snow;if(this.hp)k.u.uHit.value.set(...this.hp);k.u.uPile.value=this.pile;k.u.uWind.value.set(sin(t*1.1+this.sd)*.16-this.lean,0,-.55*min(1,sp/5)+sin(t*.8+this.sd)*.08);
     k.blades[0].visible=k.blades[1].visible=sk>.4;
     const P=this.ph*TAU,C=cos(P),S=sin(P),w=m*(1-sk),X=(i,x,y,z)=>b[i].rotation.set(x,y,z),idle=sin(t*1.9+this.sd);
@@ -905,7 +907,7 @@ const follow=(a,dt)=>{if(a.tx==null)return;const age=min((performance.now()-a.at
 /* ───────── 썰매 경주 ───────── */
 const nearSled=()=>started&&!me.roll&&hypot(me.x-SLED[0]-sin(SRY)*.9,me.z-SLED[1]-cos(SRY)*.9)<2.5;let best=num(saved.best,20,200);
 const race=makeRace({scene,camera,Bag,toy,glow,snd,puff,label,keys,joy,touch,toast,COL,BOTN,halo,lights,uT,calm,manGeo,trees,RoundedBox:RoundedBoxGeometry,level:()=>level,fov:()=>innerWidth<innerHeight?62:50,crowd:()=>max(net.n||0,net.pub?.size()||0),me:()=>net.me,name:()=>cfg.n,color:()=>cfg.c,dirty:()=>{net.dirty=1;net.gap=min(net.gap,.05)},best:v=>{if(v){best=v;save()}return best},
-  keep:()=>{seeW=seeT=0;seeNow(0,0);cancelRoll();document.exitPointerLock?.();aiming=0;btn=null;goal=null;me.vx=me.vz=0;return new Set([sky,peaks,...scene.children.filter(o=>o.userData.keep)])},
+  keep:()=>{seeW=seeT=nearU.value=0;seeNow(0,0);cancelRoll();document.exitPointerLock?.();aiming=0;btn=null;goal=null;me.vx=me.vz=0;return new Set([sky,peaks,...scene.children.filter(o=>o.userData.keep)])},
   back:()=>{keys.clear();peaks.position.set(0,0,0);const a=SRY;me.x=me.lx=SLED[0]+sin(a)*2.9;me.z=me.lz=SLED[1]+cos(a)*2.9;me.ry=a;me.fall=me.inv=0;cam.yaw=cam.auto?a+PI:0;cam.to=null;cam.av=0;cam.cd=cam.d;ct.set(me.x,me.y+1.28,me.z);size()}});
 $('rg').onclick=()=>{snd.init();race.enter();$('rg').blur()};$('ride').onclick=()=>race.enter();let rgT='';
 function raceUI(){const n=nearSled();if($('ride').hidden===n)$('ride').hidden=!n;const o=race.open(),t=o?`같이 타기 ${Math.ceil(-o.t)}`:'썰매 경주';if(t!==rgT){rgT=t;$('rg').lastElementChild.textContent=t;$('rg').classList.toggle('join',!!o)}}
@@ -958,7 +960,11 @@ function moveCam(dt){
   const I=cam.in=min(1,(cam.in||0)+dt*.7),k=1-exp(-(I<1?4:8)*dt),c=cos(cam.pp)*cam.cd;ct.x=lerp(ct.x,me.x,k);ct.z=lerp(ct.z,me.z,k);ct.y=lerp(ct.y,me.y+1.28,1-exp(-(I<1?4:3)*dt));
   v1.set(ct.x+sin(cam.yaw)*c,ct.y+sin(cam.pp)*cam.cd,ct.z+cos(cam.yaw)*c);v1.y=max(v1.y,ground(v1.x,v1.z)+.5);cp.lerp(v1,I<1?1-exp(-(3+40*I**4)*dt):1);me.hide=false;
   camera.position.copy(cp);camera.lookAt(ct);camera.updateMatrixWorld();
-  let b=0;for(let q=.1;q<=1&&!b;q+=.06)b=hid(lerp(me.x,cp.x,q),lerp(me.y+.75,cp.y,q),lerp(me.z,cp.z,q),q>.9?1:.3);seeNow(b,dt)}
+  let b=0;for(let q=.1;q<=1&&!b;q+=.06)b=hid(lerp(me.x,cp.x,q),lerp(me.y+.75,cp.y,q),lerp(me.z,cp.z,q),q>.9?1:.3);seeNow(b||big(),dt);nearU.value=min(3.9,cam.cd*.52)}
+// 가로등이나 집 모서리처럼 키 큰 것이 화면 앞쪽을 크게 가로지를 때도 걷는다
+const big=()=>{const fx=-sin(cam.yaw),fz=-cos(cam.yaw),R=cos(cam.pp)*cam.cd*.86,Y=me.y+1.9,w=Math.tan(camera.fov*PI/360)*camera.aspect*.8;
+  for(const c of circles){if(c.cone||c.h<Y)continue;const x=c.x-cp.x,z=c.z-cp.z,D=x*fx+z*fz;if(D>-.3&&D<R&&abs(x*fz-z*fx)<D*w+c.r*(c.r>.3?2.4:1)+.25)return 1}
+  for(let D=1.2;D<R;D+=1.3)for(const l of[-.9,-.45,0,.45,.9]){const L=l*w*D;if(inBox(cp.x+fx*D+fz*L,Y,cp.z+fz*D-fx*L,.2))return 1}return 0};
 const hid=(x,y,z,p)=>{if(inBox(x,y,z,p)||hypot(x,z)<treeR(y)+p||inMan(x,y,z))return 1;for(const c of circles)if(!c.cone&&c.r>.3&&y<c.h+.8&&(x-c.x)**2+(z-c.z)**2<(c.r*2.4+p)**2)return 1;return 0};
 let seeW=0,seeT=0,seeOn=0;const seeSet=on=>{for(const m of seeMats){if(on)m.defines.SEE=1;else delete m.defines.SEE;m.needsUpdate=true}};
 function seeNow(b,dt){seeT=b?.45:seeT-dt;seeW=clamp(seeW+(seeT>0?4:-2.6)*dt,0,1);const on=seeW>0?1:0;if(on!==seeOn){seeOn=on;seeSet(on)}seeU.value.set(on?v1.set(me.x,me.y+.75,me.z).applyMatrix4(camera.matrixWorldInverse).z:-1,sst(0,1,seeW))}
