@@ -648,6 +648,9 @@ function push(p,rad){let hit=0;
 function inBox(x,y,z,pad=0){for(const b of boxes){if(y>b.h)continue;const dx=x-b.x,dz=z-b.z,c=cos(b.ry),s=sin(b.ry);if(abs(dx*c-dz*s)<b.hw+pad&&abs(dx*s+dz*c)<b.hd+pad)return b}return null}
 
 /* ───────── 눈사람 ───────── */
+// 눈사람은 나를 가려도 걷히지 않는다. 내 모습이 비칠 만큼만 그 부분이 옅어지고, 꾸미는 동안은 더 또렷하다
+const manA={value:.24},manMat=toy.clone();manMat.onBeforeCompile=s=>{s.uniforms.uSee=seeU;s.uniforms.uA=manA;s.fragmentShader='uniform vec4 uSee;uniform float uA;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+{float t=-vViewPosition.z/uSee.z;if(t<.985&&max(uA,smoothstep(.75,1.15,length((-vViewPosition.xy/t-uSee.xy)*vec2(1.35,1.))))<fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;}`)};manMat.customProgramCacheKey=()=>'man';
 const men=new Map(),SHAT=['중절모','산타 모자','털모자','양동이'],SCOL=[0xd5383d,0x2f7a5c,0x3f6fc0,0xf0a92e,0x7b5fc0,0xe07aa2];
 function manGeo(d){const b=new Bag(),[a,m,h]=d.r,y1=a*.9,y2=y1+a*.78+m*.62,y3=y2+m*.74+h*.72,q=h/.32,w=m/.44;b.add(ball(a,22,16),SN,0,y1,0,0,0,0,1,.95,1);
   if(d.st>1){b.add(ball(m,20,14),SN,0,y2,0);for(let i=0;i<3;i++){const t=.42-i*.4;b.add(ball(.035*w,8,6),0x2b2130,0,y2+sin(t)*m*.98,cos(t)*m*.98)}
@@ -662,7 +665,7 @@ function manGeo(d){const b=new Bag(),[a,m,h]=d.r,y1=a*.9,y2=y1+a*.78+m*.62,y3=y2
     if(d.h===2)b.add(new THREE.SphereGeometry(h*.8,20,10,0,TAU,0,PI/2),sc,0,t-.03,0).add(tor(h*.77,.07*q,TAU,20),0xfff3dc,0,t-.02,0,PI/2).add(ball(.1*q,10,8),0xfff3dc,0,t+h*.82,0);
     if(d.h===3)b.add(cyl(h*.55,h*.8,h*.95,18),0x7c93b8,.02,t+h*.3,0,0,0,-.14).add(tor(h*.8,.025*q,TAU,20),0x5e739a,-.04,t-h*.16,0,PI/2,.14)}
   return b.geo()}
-function setMan(key,d){let s=men.get(key);const j=JSON.stringify(d);if(s&&s.j===j)return;const grew=s&&d.st>s.d.st;if(!s){s={m:new THREE.Mesh(undefined,toy),w:0};s.m.castShadow=s.m.receiveShadow=true;scene.add(s.m);men.set(key,s)}else s.m.geometry.dispose();
+function setMan(key,d){let s=men.get(key);const j=JSON.stringify(d);if(s&&s.j===j)return;const grew=s&&d.st>s.d.st;if(!s){s={m:new THREE.Mesh(undefined,manMat),w:0};s.m.castShadow=s.m.receiveShadow=true;scene.add(s.m);men.set(key,s)}else s.m.geometry.dispose();
   s.m.geometry=manGeo(d);s.m.position.set(d.x,ground(d.x,d.z)-.05,d.z);s.m.rotation.y=d.ry;s.d=d;s.j=j;s.H=d.r[0]*1.7+(d.st>1?d.r[1]*1.4:0)+(d.st>2?d.r[2]*1.5:0);if(grew)s.w=1}
 const delMan=k=>{const s=men.get(k);if(s){puff(s.d.x,s.m.position.y+.6,s.d.z,30,2.5);scene.remove(s.m);s.m.geometry.dispose();men.delete(k)}};
 [[-3.6,14.8,.25,0,0,0],[8.3,24.2,-.6,2,0,2],[-26,12,1.9,3,1,3],[12.6,-15.8,-.5,1,2,1],[29,12.8,-2.2,0,0,4]].forEach(([x,z,ry,h,f,c],i)=>setMan('v'+i,{x,z,ry,r:[.6,.44,.32],h,f,c,st:3}));
@@ -672,19 +675,19 @@ const balls=[],BN=90,bm=new THREE.InstancedMesh(ball(.13,10,8),snowMat,BN);bm.ca
 const tall=a=>lerp(1.75,.82,a.dk);
 function fling(x,y,z,vx,vy,vz,src){if(balls.length<BN)balls.push({x,y,z,vx,vy,vz,src,l:4});
   // 꼬마들도 날아오는 눈을 보면 셋에 한 번쯤 숙인다. 등 뒤에서 오는 건 못 본다
-  const V=vx*vx+vz*vz,h=abs(sin(x*12.9898+z*78.233+vx*37.7)*43758.5453)%1;if(V>1)for(const b of bots){if(b.id===src||b.fall>0||b.da!=null)continue;const T=((b.x-x)*vx+(b.z-z)*vz)/V;if(T<.3||T>1.7||hypot(x+vx*T-b.x-b.vx*T,z+vz*T-b.z-b.vz*T)>.8)continue;if(h<.36&&abs(angd(b.ry,atan2(x-b.x,z-b.z)))<1.75)b.da=T}}
-function aim(a,tx,ty,tz){const ox=a.x+sin(a.ry)*.35-cos(a.ry)*.25,oy=a.y+a.jump+1.3,oz=a.z+cos(a.ry)*.35+sin(a.ry)*.25,d=hypot(tx-ox,tz-oz),T=max(.12,d/15);return[ox,oy,oz,(tx-ox)/T,(ty-oy)/T+.5*GR*T,(tz-oz)/T]}
-const mine=a=>a.id==='me'||a.bot!=null;
+  const V=vx*vx+vz*vz,h=abs(sin(x*12.9898+z*78.233+vx*37.7)*43758.5453)%1;if(V>1)for(const b of bots){if(b.id===src||b.fall>0||b.da!=null)continue;const T=((b.x-x)*vx+(b.z-z)*vz)/V;if(T<.3||T>1.7||hypot(x+vx*T-b.x-b.vx*T,z+vz*T-b.z-b.vz*T)>.8)continue;if(h<(kid(src)?.36:.2)&&abs(angd(b.ry,atan2(x-b.x,z-b.z)))<1.75)b.da=T}}
+function aim(a,tx,ty,tz){const ox=a.x+sin(a.ry)*.35-cos(a.ry)*.25,oy=a.y+a.jump+1.3,oz=a.z+cos(a.ry)*.35+sin(a.ry)*.25,d=hypot(tx-ox,tz-oz),T=max(.12,d/(a.id==='me'?23:15));return[ox,oy,oz,(tx-ox)/T,(ty-oy)/T+.5*GR*T,(tz-oz)/T]}
+const mine=a=>a.id==='me'||a.bot!=null,kid=id=>/^b\d$/.test(id);
 function ballStep(dt){
   for(let i=balls.length-1;i>=0;i--){const b=balls[i];let dead=0;const n=2,h=dt/n;
     for(let k=0;k<n&&!dead;k++){b.vy-=GR*h;b.x+=b.vx*h;b.y+=b.vy*h;b.z+=b.vz*h;
-      for(const a of actors.values()){if(a.id===b.src||a.hide)continue;const dx=b.x-a.x,dz=b.z-a.z,y=b.y-a.y-a.jump;if(dx*dx+dz*dz<.3&&y>0&&y<1.75&&y>=tall(a)&&a.id==='me'&&!b.dg&&b.src!=='me'){b.dg=1;me.joy=1.4;snd.throw(.8);toast('휙! 숙여서 피했어요')}if(dx*dx+dz*dz<.3&&y>0&&y<tall(a)){dead=1;if(mine(a))struck(a,b.src,b);if(a.id!=='me')snd.splat(b.x,b.z);break}}
+      for(const a of actors.values()){if(a.id===b.src||a.hide)continue;const dx=b.x-a.x,dz=b.z-a.z,y=b.y-a.y-a.jump;if(dx*dx+dz*dz<.3&&y>0&&y<1.75&&y>=tall(a)&&a.id==='me'&&!b.dg&&b.src!=='me'){b.dg=1;me.joy=1.4;snd.throw(.8);toast('휙! 숙여서 피했어요')}if(dx*dx+dz*dz<(a.bot!=null&&!kid(b.src)?.46:.3)&&y>0&&y<tall(a)){dead=1;if(mine(a))struck(a,b.src,b);if(a.id!=='me')snd.splat(b.x,b.z);break}}
       if(dead)break;
       for(const s of men.values()){const dx=b.x-s.d.x,dz=b.z-s.d.z,r=s.d.r[0]*.8;if(dx*dx+dz*dz<r*r&&b.y<s.m.position.y+s.H){s.w=1;dead=1;break}}
       if(!dead&&(b.y<floorY(b.x,b.z)||inBox(b.x,b.y,b.z)||(hypot(b.x,b.z)<treeR(b.y))||circles.some(c=>!c.cone&&b.y<c.h&&(b.x-c.x)**2+(b.z-c.z)**2<c.r*c.r)))dead=1}
     b.l-=dt;if(dead||b.l<0){puff(b.x,b.y,b.z,16,2.2);if(dead)snd.splat(b.x,b.z,.5);balls.splice(i,1)}}
   for(let i=0;i<BN;i++){const b=balls[i];b?mL.makeTranslation(b.x,b.y,b.z):mL.makeScale(0,0,0);bm.setMatrixAt(i,mL)}let hi=BN;for(const b of bots)if(b.up>0&&hi>balls.length){const e=min(1,b.up*7);mL.makeScale(1.25,1.25,1.25).setPosition(b.x-cos(b.ry)*.40+sin(b.ry)*.12,b.y+.9+.60*e,b.z+sin(b.ry)*.40+cos(b.ry)*.12);bm.setMatrixAt(--hi,mL)}bm.instanceMatrix.needsUpdate=true}
-const knock=(a,b)=>{a.fall=1.25;a.inv=2.6;a.snow=1;const h=b?atan2(b.x-a.x,b.z-a.z)-a.ry:rnd(-.6,.6);a.hp=[sin(h)*.30,b?clamp((b.y-a.y-a.jump)/SZ,.72,1.55):1,cos(h)*.30];a.spin=0;a.wv=0;puff(a.x,a.y+1.2,a.z,10,2.2)};
+const knock=(a,b)=>{a.ko=performance.now();a.fall=1.25;a.inv=2.6;a.snow=1;const h=b?atan2(b.x-a.x,b.z-a.z)-a.ry:rnd(-.6,.6);a.hp=[sin(h)*.30,b?clamp((b.y-a.y-a.jump)/SZ,.72,1.55):1,cos(h)*.30];a.spin=0;a.wv=0;puff(a.x,a.y+1.2,a.z,10,2.2)};
 function struck(a,by,b){if(a.inv>0)return;knock(a,b);a.hitN++;a.hitBy=by;a.vx=a.vz=0;
   if(a.id==='me'){score.got++;showScore();splat();snd.oof();const w=actors.get(by===net.me?'me':by);toast(`${w?w.name:'누군가'}에게 한 방 맞았어요`);goal=null;net.dirty=1}
   else if(by==='me'){landed(a);a.grudge=1;a.cd=rnd(1.6,3)}}
@@ -741,8 +744,8 @@ let me=new Actor('me',cfg.n,cfg.c,0,18.5,0),started=false,score={hit:0,got:0},go
 function num(v,a,b,d=0){return typeof v==='number'&&isFinite(v)?clamp(v,a,b):d}
 function cleanMan(d){if(!d||typeof d!=='object')return null;const r=Array.isArray(d.r)?d.r:[];return{id:num(d.id,0,1e9)|0,x:num(d.x,-EDGE,EDGE),z:num(d.z,-EDGE,EDGE),ry:num(d.ry,-99,99),r:[num(r[0],.2,1.3,.6),num(r[1],.15,1,.44),num(r[2],.1,.75,.32)],h:num(d.h,0,3)|0,f:num(d.f,0,2)|0,c:num(d.c,0,5)|0,st:num(d.st,1,3,1)|0}}
 mySM.forEach(d=>setMan('me:'+d.id,d));
-const throws=[];let tid=floor(Date.now()/1000)%1e6*100;
-function doThrow(a,T,loud){const v=T.map(n=>Math.round(n*100)/100);a.th=.42;a.cool=a.id==='me'?.5:0;if(loud)snd.squeeze();setTimeout(()=>{fling(...v,a.id);if(loud)snd.throw(loud)},190);if(a.id==='me'){throws.push([++tid,...v]);if(throws.length>4)throws.shift();net.dirty=1}}
+let lastThrow=-1e9;const throws=[];let tid=floor(Date.now()/1000)%1e6*100;
+function doThrow(a,T,loud){const v=T.map(n=>Math.round(n*100)/100);a.th=.42;a.cool=a.id==='me'?.5:0;if(loud)snd.squeeze();setTimeout(()=>{fling(...v,a.id);if(loud)snd.throw(loud)},a.id==='me'?110:190);if(a.id==='me'){lastThrow=performance.now();throws.push([++tid,...v]);if(throws.length>4)throws.shift();net.dirty=1}}
 
 /* 마을 꼬마들은 시계만 보고 움직인다. 그래서 누구 화면에서나 같은 자리에 있고, 따로 주고받을 것이 없다 */
 const gate=RINK.x-RINK.a,SPOTS=[[0,14],[-9,9.5],[9.2,9.5],[-17,15],[-12,20.5],[-19.5,18.5],[-14.5,11],[FIRE[0]-3.8,FIRE[1]-.5],[0,-13],[-8.5,-9],[8.5,-9],[0,23.5],[-18,-2],[3.5,20],[gate-2.2,RINK.z],[gate+2.4,RINK.z],[RINK.x,RINK.z+3.6],[RINK.x+5,RINK.z],[RINK.x,RINK.z-3.6],[0,7.6],[-7.5,2],[7.5,2],[0,-7.8],[-22,-9],[16,-12]];
@@ -767,7 +770,7 @@ function botStep(b,dt,T){
   // 자기들끼리 던지는 것도 시계로 정한다
   const sl=floor((T+b.bot*.7)/3.4);if(sl!==b.sl){const f=b.sl!=null;b.sl=sl;const h=rng(sl*61+b.bot*13);if(f&&h()<.42){let t=null,bd=12;for(const a of bots)if(a!==b&&!a.fall){const q=hypot(a.x-b.x,a.z-b.z);if(q<bd&&q>2){bd=q;t=a}}if(t){toss(t,[(h()-.5)*1.5,(h()-.5)*1.5]);return}}}
   // 나한테 던지는 것은 내 화면에서만 정한다
-  if(b.cd<0){b.cd=rnd(6,14);if(started&&grace<0&&!me.roll&&!me.fall&&me.inv<.2&&near<12&&near>1.6&&(b.grudge||Math.random()<.42)){b.grudge=0;b.wu=.7;if(!ducked){ducked=1;hint(touch?'눈이 날아와요! 숙이기를 누르고 있으면 피해요':'눈이 날아와요! Z를 누르고 있으면 숙여서 피해요')}}}
+  if(b.cd<0){b.cd=rnd(6,14);if(started&&grace<0&&!me.roll&&!me.fall&&me.inv<.2&&!editing&&performance.now()-(me.ko||-1e9)>7000&&near<12&&near>1.6&&(b.grudge||Math.random()<(performance.now()-lastThrow<20000?.34:.03))){b.grudge=0;b.wu=.7;if(!ducked){ducked=1;hint(touch?'눈이 날아와요! 숙이기를 누르고 있으면 피해요':'눈이 날아와요! Z를 누르고 있으면 숙여서 피해요')}}}
   if(b.wu>0){b.wu-=dt;b.up=.7-b.wu;b.ry+=angd(b.ry,atan2(me.x-b.x,me.z-b.z))*min(1,dt*12);if(b.wu<=0){b.up=0;const e=.18+near*.045;if(!me.fall)toss(me,[rnd(-e,e),rnd(-e,e)])}}
 }
 
@@ -781,11 +784,11 @@ addEventListener('keydown',e=>{if(!started||typing()||e.metaKey||e.ctrlKey)retur
 addEventListener('keyup',e=>{const k=codeOf(e);keys.delete(k);if(k==='Space'&&aiming){const p=aimNow();aiming=0;throwTo(p)}},true);addEventListener('blur',()=>{keys.clear();aiming=0;btn=null;cam.duck=0});
 const CROSS=`url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="none" stroke-linecap="round"><g stroke="#1b2450" stroke-opacity=".55" stroke-width="5"><circle cx="18" cy="18" r="9"/><path d="M18 3v5M18 28v5M3 18h5M28 18h5"/></g><g stroke="#fff" stroke-width="2.4"><circle cx="18" cy="18" r="9"/><path d="M18 3v5M18 28v5M3 18h5M28 18h5"/></g><circle cx="18" cy="18" r="2.2" fill="#ff5f50"/></svg>')}") 18 18, crosshair`;
 const cv=$('c');document.documentElement.addEventListener('pointerleave',()=>aimP=null);let drag=null,lastTap=0;const ptrs=new Map();let pinch=0;
-// 짧게 누르면 그곳으로 던지고, 꾹 누르고 있으면 가리키는 쪽으로 계속 걷고, 길게 끌면 둘러본다.
+// 짧게 누르면 그곳으로 던지고, 길게 끌면 둘러본다. 컴퓨터에서는 꾹 누르고 있으면 가리키는 쪽으로 계속 걷는다.
 // 고정 시점에서는 조금 흔들린 클릭을 던지기로 본다
-const slip=()=>cam.auto?5:18;cv.addEventListener('pointerdown',e=>{if(locked()){if(!e.button)throwTo(aimNow());return}ptrs.set(e.pointerId,e);if(!started)return;cv.setPointerCapture(e.pointerId);if(ptrs.size===1&&!e.button){const d=drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,m:0,id:e.pointerId};setTimeout(()=>{if(drag===d&&d.m<=slip()&&ptrs.size===1){d.hold=1;d.h0=performance.now()}},260)}else if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch=hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(drag){drag.m=99;drag.hold=0}}else drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,m:7,id:e.pointerId};help(false)});
+const slip=()=>cam.auto?5:18;cv.addEventListener('pointerdown',e=>{if(locked()){if(!e.button)throwTo(aimNow());return}ptrs.set(e.pointerId,e);if(!started)return;cv.setPointerCapture(e.pointerId);if(ptrs.size===1&&!e.button){const d=drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,m:0,id:e.pointerId};setTimeout(()=>{if(drag===d&&d.m<=slip()&&ptrs.size===1&&!touch){d.hold=1;d.h0=performance.now()}},260)}else if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch=hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(drag){drag.m=99;drag.hold=0}}else drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,m:7,id:e.pointerId};help(false)});
 cv.addEventListener('pointermove',e=>{if(locked()){cam.yaw-=clamp(e.movementX,-160,160)*.0030;cam.p=clamp(cam.p+clamp(e.movementY,-160,160)*.0022,-.12,1.25);return}if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,e);if(ptrs.size===2){const[a,b]=[...ptrs.values()],d=hypot(a.clientX-b.clientX,a.clientY-b.clientY);cam.d=clamp(cam.d*pinch/d,3.4,16);pinch=d;return}
-  if(e.pointerType!=='touch')aimP={x:e.clientX,y:e.clientY};if(!drag){if(started&&!touch)cv.style.cursor=CROSS;return}if(e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.m=max(drag.m,hypot(e.clientX-drag.sx,e.clientY-drag.sy));if(cam.auto&&drag.hold===1&&drag.m>10){if(performance.now()-drag.h0<700){drag.hold=0;goal=null}else drag.hold=2}if(drag.m>slip()&&drag.hold!==1){cv.style.cursor='grabbing';cam.to=null;cam.yaw-=dx*(cam.auto?.0055:.0038);cam.p=clamp(cam.p+dy*(cam.auto?.004:.0024),-.12,1.25);cam.t=performance.now()}});
+  if(e.pointerType!=='touch')aimP={x:e.clientX,y:e.clientY};if(!drag){if(started&&!touch)cv.style.cursor=CROSS;return}if(e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.m=max(drag.m,hypot(e.clientX-drag.sx,e.clientY-drag.sy));if(!cam.auto&&drag.hold===1&&drag.m>18&&performance.now()-drag.h0<350){drag.hold=0;goal=null}if(cam.auto&&drag.hold===1&&drag.m>10){if(performance.now()-drag.h0<700){drag.hold=0;goal=null}else drag.hold=2}if(drag.m>slip()&&drag.hold!==1){cv.style.cursor='grabbing';cam.to=null;cam.yaw-=dx*(cam.auto?.0055:.0038);cam.p=clamp(cam.p+dy*(cam.auto?.004:.0024),-.12,1.25);cam.t=performance.now()}});
 const up2=e=>{ptrs.delete(e.pointerId);if(drag&&e.pointerId===drag.id){if(drag.hold)goal=null;if(!(drag.hold&&performance.now()-drag.h0>180)&&drag.m<=slip()+1&&e.type==='pointerup'&&started)tap(e.clientX,e.clientY);if(!touch)cv.style.cursor=CROSS;drag=null}};cv.addEventListener('pointerup',up2);cv.addEventListener('pointercancel',up2);
 cv.addEventListener('wheel',e=>{e.preventDefault();const u=e.deltaMode?18:1,x=e.deltaX*u,y=e.deltaY*u;if(!e.ctrlKey&&abs(x)>abs(y)){if(cam.auto){cam.yaw+=x*.0042;cam.t=performance.now()}}else cam.d=clamp(cam.d*exp(y*(e.ctrlKey?.009:.0011)),3.4,16)},{passive:false});cv.addEventListener('contextmenu',e=>e.preventDefault());
 // 화면의 한 점이 가리키는 곳. 사람 근처를 가리키면 그 사람이 서 있는 거리로 맞추되, 방향은 절대 끌어당기지 않는다
@@ -832,7 +835,12 @@ const edit=(k,n)=>()=>{if(!editing)return;editing[k]=(editing[k]+1)%n;setMan('me
 $('dH').onclick=edit('h',4);$('dF').onclick=edit('f',3);$('dS').onclick=edit('c',6);$('dD').onclick=()=>{closeDeco();toast('눈사람이 마을에 남았어요')};
 {const b=$('aT'),end=e=>{if(btn&&e.pointerId===btn.id){const p=aimNow();btn=null;if(e.type==='pointerup')throwTo(p)}};b.onpointerdown=e=>{if(!started)return;b.setPointerCapture(e.pointerId);btn={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0}};b.onpointermove=e=>{if(btn&&e.pointerId===btn.id){btn.dx=e.clientX-btn.x;btn.dy=e.clientY-btn.y}};b.onpointerup=b.onpointercancel=end;b.onclick=e=>{if(!e.detail)throwTo(ahead(me.ry,9))};
   const z=$('aZ'),off=()=>{cam.duck=0};z.onpointerdown=e=>{z.setPointerCapture(e.pointerId);cam.duck=1};z.onpointerup=z.onpointercancel=z.onlostpointercapture=off}
-$('aS').onclick=snowman;$('aM').onclick=jump;$('aR').onclick=()=>{cam.run=!cam.run;hint(cam.run?'이제 계속 뛰어요. 한 번 더 누르면 다시 걸어요':'다시 걸어요')};$('aW').onclick=wave;
+// 휴대폰은 다른 손가락이 화면에 닿아 있으면 click을 보내지 않는다. 그래서 자주 쓰는 셋은 손을 댄 순간에 움직이고, 나머지는 손을 뗄 때 대신 눌러 준다
+const press=(b,f)=>{let t=0;b.addEventListener('pointerdown',e=>{t=e.pointerType==='mouse'?0:1;if(t)f()});b.onclick=()=>{if(t)t=0;else f()}};press($('aS'),()=>snowman());press($('aM'),()=>jump());press($('aW'),()=>wave());
+{let many=0,hot=null,at=0;const own=['aS','aM','aW','aT','aZ'],o={capture:true,passive:true};document.addEventListener('touchstart',e=>{if(e.touches.length>1)many=1},o);document.addEventListener('touchcancel',e=>{if(!e.touches.length)many=0},o);
+  document.addEventListener('touchend',e=>{const m=many,t=e.changedTouches[0],b=e.target.closest?.('button');if(!e.touches.length)many=0;if(!m||!b||own.includes(b.id)||!b.contains(document.elementFromPoint(t.clientX,t.clientY)))return;hot=b;at=performance.now();b.click()},o);
+  document.addEventListener('click',e=>{if(e.isTrusted&&hot&&performance.now()-at<500&&hot.contains(e.target)){e.stopImmediatePropagation();e.preventDefault()}},true)}
+$('aR').onclick=()=>{cam.run=!cam.run;hint(cam.run?'이제 계속 뛰어요. 한 번 더 누르면 다시 걸어요':'다시 걸어요')};
 document.querySelectorAll('.act').forEach(b=>b.addEventListener('pointerup',()=>setTimeout(()=>b.blur())));
 if(touch){const j=$('joy'),k=j.firstElementChild;j.hidden=false;let id=null;const mv=e=>{if(e.pointerId!==id)return;const r=j.getBoundingClientRect();let x=e.clientX-r.x-r.width/2,y=e.clientY-r.y-r.height/2;const d=hypot(x,y),m=42;if(d>m){x*=m/d;y*=m/d}k.style.transform=`translate(${x}px,${y}px)`;joy.x=x/m;joy.y=-y/m;goal=null};
   j.onpointerdown=e=>{id=e.pointerId;j.setPointerCapture(id);mv(e)};j.onpointermove=mv;j.onpointerup=j.onpointercancel=()=>{id=null;joy.x=joy.y=0;k.style.transform=''}}
@@ -980,7 +988,7 @@ const big=()=>{if(cam.pp>.6)return 0;const fx=-sin(cam.yaw),fz=-cos(cam.yaw),R=c
   for(let D=.1;D<R;D+=VS){const W=D*w+.3;for(let L=-W;L<=W;L+=VS)if(solid(cp.x+fx*D+fz*L,Y,cp.z+fz*D-fx*L))return 1}
   for(const c of trainC){const x=c.x-cp.x,z=c.z-cp.z,D=x*fx+z*fz;if(c.h>=Y&&D>-1.3&&D<R&&abs(x*fz-z*fx)<max(0,D)*w+1.3)return 1}return 0};
 // 머리, 가슴, 발, 양옆에서 카메라까지 이은 선이 막히는지 본다. 머리가 가리거나 두 줄 넘게 막히면 가려진 것이다
-const RAYS=[[0,1.32],[0,.8],[0,.35],[-.3,.85],[.3,.85]],hid=()=>{const c=cos(cam.yaw),s=sin(cam.yaw);let n=0;for(let r=0;r<5;r++){const x=me.x+RAYS[r][0]*c,y=me.y+me.jump+RAYS[r][1]*(1-.4*me.dk),z=me.z-RAYS[r][0]*s,X=cp.x-x,Y=cp.y-y,Z=cp.z-z,L=hypot(X,Y,Z);for(let q=.42;q<L;q+=.24){const a=x+X*q/L,b=y+Y*q/L,d=z+Z*q/L;if(solid(a,b,d)||inMan(a,b,d)||trainC.some(t=>b<t.h+.3&&(a-t.x)**2+(d-t.z)**2<1.5)){if(!r)return 1;n++;break}}}return n>1};
+const RAYS=[[0,1.32],[0,.8],[0,.35],[-.3,.85],[.3,.85]],hid=()=>{const c=cos(cam.yaw),s=sin(cam.yaw);let n=0;for(let r=0;r<5;r++){const x=me.x+RAYS[r][0]*c,y=me.y+me.jump+RAYS[r][1]*(1-.4*me.dk),z=me.z-RAYS[r][0]*s,X=cp.x-x,Y=cp.y-y,Z=cp.z-z,L=hypot(X,Y,Z);for(let q=.42;q<L;q+=.24){const a=x+X*q/L,b=y+Y*q/L,d=z+Z*q/L;if(solid(a,b,d)||trainC.some(t=>b<t.h+.3&&(a-t.x)**2+(d-t.z)**2<1.5)){if(!r)return 1;n++;break}}}return n>1};
 let seeW=0,seeT=0,seeOn=0;const seeSet=on=>{for(const m of seeMats){if(on)m.defines.SEE=1;else delete m.defines.SEE;m.needsUpdate=true}};
 function seeNow(b,dt){seeT=b?.45:seeT-dt;seeW=clamp(seeW+(seeT>0?4:-2.6)*dt,0,1);const on=seeW>0?1:0;if(on!==seeOn){seeOn=on;seeSet(on)}v1.set(me.x,me.y+.75,me.z).applyMatrix4(camera.matrixWorldInverse);seeU.value.set(v1.x,v1.y,v1.z,sst(0,1,seeW))}
 // 비쳐 보이는 그림 방식은 미리 만들어 두어 처음 가려질 때 멈칫하지 않게 한다
@@ -997,7 +1005,7 @@ function tick(dt,raw=dt){
   showAim();warn();raceUI();
   if(mark.userData.t>0){mark.userData.t-=dt*(goal?0:3);mark.visible=mark.userData.t>0;mark.scale.setScalar(1+.12*sin(t*8));mark.material.opacity=.9*mark.userData.t}
   pin.visible=!!(wip&&me.roll);if(pin.visible){const s=men.get('me:'+wip.id);pin.position.set(wip.x,s.m.position.y+s.H+.6+.12*sin(t*5),wip.z);pin.rotation.y=t*2}
-  star.rotation.y=t*.5;flames.forEach((f,i)=>{f.scale.set(1+.15*sin(t*11+i),1+.28*sin(t*9+i*2.1),1+.15*cos(t*10+i));f.rotation.z=.12*sin(t*7+i)});const fl=.85+.15*sin(t*13)*sin(t*7.3);fireL.intensity=42*fl;fireH.material.opacity=.55*fl;
+  manA.value+=((editing?.62:.24)-manA.value)*min(1,dt*6);if(editing&&hypot(me.x-editing.x,me.z-editing.z)>6)closeDeco();star.rotation.y=t*.5;flames.forEach((f,i)=>{f.scale.set(1+.15*sin(t*11+i),1+.28*sin(t*9+i*2.1),1+.15*cos(t*10+i));f.rotation.z=.12*sin(t*7+i)});const fl=.85+.15*sin(t*13)*sin(t*7.3);fireL.intensity=42*fl;fireH.material.opacity=.55*fl;
   const D=new Date(),mn=D.getMinutes()+D.getSeconds()/60;hands[1].rotation.z=-mn/60*TAU;hands[0].rotation.z=-(D.getHours()%12+mn/60)/12*TAU;
   santa(dt);
   moveCam(dt);sky.position.copy(camera.position);
