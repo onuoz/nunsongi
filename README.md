@@ -28,9 +28,13 @@ https://onuoz.github.io/nunsongi/
 - `avatar-4.js`, `kid-3.js` 캐릭터 뼈대와 질감, 조각한 모양
 - `santa.js` 산타 썰매와 순록
 - `race-1.js` 썰매 경주 코스, 썰매 움직임, 순위
-- `snow-6.mp3` 눈 밟는 소리와 산타 방울 소리 모음
+- `snow-7.mp3` 눈 밟는 소리와 산타 방울 소리 모음
 - `supabase.js` Supabase 클라이언트 2.121.0 (MIT)
 - `tools/` 캐릭터, 산타, 눈 소리를 만드는 스크립트
+
+## 발자국
+
+장화 바닥 모양의 높이 지도를 만들고, 그리는 순간 보는 방향으로 눈 속을 파고들어 깊이와 벽, 밀려 올라온 가장자리, 그 안의 그늘을 계산해요. 시간이 지나거나 새 발자국이 많아지면 오래된 것부터 눈에 천천히 메워져요. 눈덩이를 굴린 길도 같은 방식이에요.
 
 ## 썰매 경주
 
@@ -42,6 +46,6 @@ Supabase Realtime의 broadcast와 presence만 쓰고, 데이터베이스에는 �
 
 ## 소리 출처
 
-- 눈 밟는 소리는 실제 눈 녹음에서 알갱이 소리만 남겨 작고 가볍게 다듬은 거예요. Ryding의 Footsteps in hard snow (https://freesound.org/people/Ryding/sounds/94337/, CC0)와 Kenney Impact Sounds (https://kenney.nl/assets/impact-sounds, CC0)를 썼어요.
+- 눈 밟는 소리는 실제 눈 녹음을 끊지 않고 이어서 작고 포근하게 다듬은 거예요. Ryding의 Footsteps in hard snow (https://freesound.org/people/Ryding/sounds/94337/, CC0)와 Kenney Impact Sounds (https://kenney.nl/assets/impact-sounds, CC0)를 썼어요.
 - 산타가 지나갈 때 나오는 썰매 방울과 첼레스타는 MuseScore General 음원(MIT)으로 연주했어요. 곡은 징글벨(1857)이에요.
 - 스케이트 소리와 오르골은 직접 합성했어요.
